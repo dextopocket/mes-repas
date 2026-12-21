@@ -556,6 +556,18 @@ nav button.on{color:#eaf8ff;text-shadow:0 0 12px rgba(111,227,255,.9)}
 .av-eclats path{animation:flotteE 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 .evol div.ici{border-radius:12px}
 @media(max-width:380px){#avhaut{width:112px;height:112px}}
+
+.av.portrait{position:relative;overflow:hidden;border-radius:20px;border:2px solid var(--cadre);box-shadow:0 0 18px color-mix(in srgb,var(--cadre) 60%,transparent),0 10px 26px rgba(0,8,30,.5);background:#1d4fa8}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;animation:respirePt 6s ease-in-out infinite alternate}
+@keyframes respirePt{to{transform:scale(1.04)}}
+.portrait .pt-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.pt-arme{position:absolute;right:6px;bottom:6px;width:30px;height:30px;padding:3px;border-radius:10px;background:rgba(6,26,74,.7);border:1px solid var(--cadre)}.pt-arme svg{width:100%;height:100%}
+.av.portrait.mini{border-radius:10px;border-width:1px;box-shadow:none}
+.evol div .mini.portrait{width:100%;height:auto;aspect-ratio:1;filter:none}
+.evol div:not(.ok) .mini.portrait{filter:grayscale(1) brightness(.25) blur(1px)}
+.perso .grand.portrait,.vitrine .grand.portrait{width:120px;height:120px}
+#avhaut{width:140px;height:140px}
+@media(max-width:380px){#avhaut{width:112px;height:112px}}
 .av-pan{transform-box:fill-box;transform-origin:50% 0;animation:balance 2.6s ease-in-out infinite alternate}
 .av-trainee{animation:trainee 1.4s ease-in-out infinite}@keyframes trainee{50%{opacity:.2}}
 </style>
@@ -990,7 +1002,26 @@ function auraSVG(t,c,g){ // [derrière, devant]
   }
   return['',''];
 }
+/* ---------- Portraits illustrés (fournis par Adrien) ---------- */
+const PORTRAITS=['rang-e','rang-d','rang-c']; // un portrait par rang, dans l'ordre E, D, C, B, A, S
+const CADRES=['#9fb6d8','#6fe3ff','#6fe3ff','#9f8bff','#ffd27a','#eaf8ff'];
+function portrait(st,id,cls,eq){
+  const e=eq||(S.inv&&S.inv.eq)||{},T=ITEMS[e.tenue],A=ITEMS[e.aura],g='pt'+id;
+  const img=PORTRAITS[Math.min(st,PORTRAITS.length-1)],mini=cls.includes('mini');
+  const cadre=T&&T.p?T.p[4]:CADRES[st],ac=A?A.c:(st>=4?(st>=5?'#6fe3ff':'#ffd27a'):null),at=A?A.t:(ac?'flamme':'');
+  const [derriere,devant]=at&&!mini?auraSVG(at,ac,g):['',''];
+  let o=`<svg class="pt-fx" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${ac||'#6fe3ff'}" stop-opacity=".6"/><stop offset="1" stop-color="${ac||'#6fe3ff'}" stop-opacity="0"/></linearGradient><filter id="${g}g"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
+  if(derriere)o+=`<g opacity=".55" transform="translate(0,-14) scale(1,.78)">${derriere}</g>`;
+  if(!mini&&(st>=4||A))o+=`<circle class="av-anneau" cx="60" cy="44" r="40" fill="none" stroke="${ac||'#eaf8ff'}" stroke-width="1" stroke-dasharray="40 6 2 6" opacity=".8"/>`;
+  if(!mini&&st>=3)o+=`<g class="av-eclats" fill="#eaf8ff" filter="url(#${g}g)">${[[10,30],[108,24],[6,70],[112,64],[20,10],[100,96]].slice(0,st+1).map(([x,y])=>`<path d="M${x},${y} l3,-6 l3,7z"/>`).join('')}</g>`;
+  if(!mini&&st>=PORTRAITS.length)o+=`<circle class="av-sigil" cx="60" cy="96" r="${6+st*2}" fill="${ac||'#6fe3ff'}" opacity=".35" filter="url(#${g}g)"/>`;
+  if(devant)o+=`<g transform="translate(0,-14) scale(1,.78)">${devant}</g>`;
+  o+=`</svg>`;
+  const arme=!mini&&ITEMS[e.arme]?`<span class="pt-arme">${iconeItem(e.arme)}</span>`:'';
+  return`<div class="av portrait ${cls}" style="--cadre:${cadre}" role="img" aria-label="Avatar, forme ${FORMES[st][0]}"><img src="avatars/${img}.jpg" alt="" loading="lazy">${o}${arme}</div>`;
+}
 function avatarSVG(st,id,cls='',eq){
+  if(PORTRAITS.length)return portrait(st,id,cls,eq);
   let [nom,haut,pan,chev,yeux,man,cape,met,aura]=FORMES[st];
   const e=eq||(S.inv&&S.inv.eq)||{},T=ITEMS[e.tenue],g='av'+id;
   let sweat='#e9f1fb',liseré='#2a3550',bord='#c9d8ee';
