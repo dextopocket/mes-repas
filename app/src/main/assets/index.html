@@ -75,7 +75,6 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
   <div class="stepper" id="stepper"></div>
   <p id="ascension"></p>
   <div id="energie"><i></i></div>
-  <div id="cible"></div>
 </header>
 <style>
 #maj{display:none;background:var(--tom);color:#fff;padding:12px 16px;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -106,8 +105,10 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 #pasbox .bar{grid-template-columns:minmax(0,1fr) 7em}
 </style>
 <section id="semaine">
-  <h2>Ma semaine</h2>
-  <div class="card" id="pasbox"></div>
+  <h2>Taverne</h2><div class="soustab"><button data-act="tab" data-t="semaine" class="on">Rations</button><button data-act="tab" data-t="courses" class="">Marché</button><button data-act="tab" data-t="suivi" class="">Balance</button></div>
+  <p class="small taverne-int">Ici tu refais le plein d'énergie. Chaque repas suivi (« Mangé ») compte pour la quête Discipline.</p>
+  <div id="cible"></div>
+  <div class="card" id="pasadj"></div>
   <div id="plan"></div>
 </section>
 
@@ -180,14 +181,16 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 .rayon .chk.done span{text-decoration:line-through;opacity:.55}
 </style>
 <section id="courses">
-  <h2>Liste de courses</h2>
+  <h2>Taverne</h2><div class="soustab"><button data-act="tab" data-t="semaine" class="">Rations</button><button data-act="tab" data-t="courses" class="on">Marché</button><button data-act="tab" data-t="suivi" class="">Balance</button></div>
+  <h3 class="st">Marché · liste de courses</h3>
   <p class="small" style="margin-top:-6px">Quantités pour les 7 jours, portions déjà ajustées.</p>
   <div class="row" style="margin-bottom:12px"><button class="btn alt" data-act="tab" data-t="produits">Mes magasins : produits disponibles</button></div>
   <div id="liste"></div>
 </section>
 
 <section id="produits">
-  <h2>Mes magasins</h2>
+  <h2>Taverne</h2><div class="soustab"><button data-act="tab" data-t="semaine" class="">Rations</button><button data-act="tab" data-t="courses" class="on">Marché</button><button data-act="tab" data-t="suivi" class="">Balance</button></div>
+  <h3 class="st">Mes magasins</h3>
   <p class="small" style="margin-top:-6px">Décoche ce que tu ne trouves pas près de chez toi : les recettes qui en ont besoin ne seront plus proposées.</p>
   <div id="prods"></div>
   <div class="row"><button class="btn" data-act="gen">Refaire la semaine avec ces produits</button></div>
@@ -221,13 +224,15 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 <div id="coffre" role="dialog" aria-label="Ouverture de coffre"></div>
 
 <section id="defis">
-  <h2>Quêtes</h2>
+  <h2>Aventure</h2>
+  <div class="card" id="pasbox"></div>
   <div id="defisbox"></div>
 </section>
 <div id="fete"></div>
 
 <section id="suivi">
-  <h2>Suivi du poids</h2>
+  <h2>Taverne</h2><div class="soustab"><button data-act="tab" data-t="semaine" class="">Rations</button><button data-act="tab" data-t="courses" class="">Marché</button><button data-act="tab" data-t="suivi" class="on">Balance</button></div>
+  <h3 class="st">Balance · suivi du poids</h3>
   <div class="card">
     <div class="grid">
       <label>Date<input id="pdate" type="date"></label>
@@ -242,19 +247,16 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 </main>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{border:0;background:none;min-height:60px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--tom)}
 </style>
 <nav>
-  <button data-tab="semaine"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semaine</button>
-  <button data-tab="courses"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Courses</button>
-  <button data-tab="produits" hidden><svg viewBox="0 0 24 24"><path d="M4 10l1-5h14l1 5M4 10h16v10H4zM10 20v-6h4v6"/></svg>Magasins</button>
-  <button data-tab="defis"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Quêtes</button>
+  <button data-tab="defis"><svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Aventure</button>
   <button data-tab="heros"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4 1 6.5L12 16l-5.5 3.5 1-6.5L3 9l6-1z"/></svg>Héros</button>
-  <button data-tab="suivi"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Suivi</button>
-  <button data-tab="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+  <button data-tab="semaine"><svg viewBox="0 0 24 24"><path d="M5 11h14l-1.5 9h-11zM8 11V8a4 4 0 0 1 8 0v3M9 4.5C9 3 10 2 12 2"/></svg>Taverne</button>
+  <button data-tab="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Profil</button>
 </nav>
 <div id="toast" role="status"></div>
 <div id="celebre" role="dialog" aria-live="polite"></div>
@@ -324,7 +326,7 @@ input:focus,select:focus{border-color:var(--leaf);outline:0;box-shadow:0 0 0 3px
 .stat b{font-family:"Chakra Petch";color:#fff}
 .warn{background:rgba(255,77,109,.08);border-left:3px solid var(--rouge);border-radius:0}
 .rayon h3{color:var(--leaf)}
-#pasbox .gros{font-size:44px;font-weight:700;display:block;line-height:1.05;color:#fff;text-shadow:0 0 18px rgba(58,215,255,.7)}
+#pasbox .gros,#pasadj .gros{font-size:44px;font-weight:700;display:block;line-height:1.05;color:#fff;text-shadow:0 0 18px rgba(58,215,255,.7)}
 #pasbox p b{color:var(--sun)}
 .anneau{background:var(--card)}
 .anneau .fond{stroke:rgba(58,215,255,.12)}
@@ -790,6 +792,22 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 .bd[role=button]{cursor:pointer}
 .bd.epingle .med{filter:drop-shadow(0 0 10px #ffd25a)}.bd.epingle::after{content:"Affiché";font:700 italic 10px "Barlow Condensed";color:#140c30;background:#ffd25a;padding:0 6px;border-radius:5px;margin-top:2px}
 
+
+.soustab{display:flex;gap:6px;margin:-4px 0 12px}
+.soustab button{flex:1;min-height:44px;border:1px solid var(--line);background:rgba(13,24,46,.7);color:var(--mute);border-radius:12px;font:700 italic 15px "Barlow Condensed";letter-spacing:.6px;text-transform:uppercase}
+.soustab button.on{color:#fff;border-color:#5ec8ff;background:linear-gradient(160deg,rgba(30,123,255,.4),rgba(58,215,255,.12));box-shadow:0 0 12px rgba(94,200,255,.35)}
+h3.st{font-size:18px;margin:0 0 10px}
+.taverne-int{margin:-4px 0 10px}
+section #cible{padding:0;margin:0 0 12px;background:none}
+#pasbox[hidden]{display:none}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.hud div{background:rgba(13,24,46,.8);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+.hud b{display:block;font:800 italic 22px "Barlow Condensed";color:#fff;line-height:1.1}
+.hud span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.hud .chaud{border-color:#ff4d6d;box-shadow:0 0 14px rgba(255,77,109,.45);animation:pulseH 1.6s infinite}
+.hud .chaud b{color:#ffb3c1}
+@keyframes pulseH{50%{box-shadow:0 0 22px rgba(255,77,109,.75)}}
+#defis>h2,#semaine>h2,#courses>h2,#suivi>h2,#produits>h2{letter-spacing:1px}
 .card.danger{border-color:rgba(255,77,109,.5)}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
@@ -867,7 +885,7 @@ h3{font-family:"Barlow Condensed",sans-serif!important;font-style:italic;font-we
 .bar i{background:rgba(255,255,255,.16)}.bar i em{background:linear-gradient(90deg,#5ec8ff,#c4ecff);box-shadow:0 0 8px rgba(94,200,255,.6)}
 .days button{border-radius:999px;background:rgba(18,12,44,.45);font:800 italic 16px "Barlow Condensed";letter-spacing:.5px}
 .days button.on{background:linear-gradient(180deg,#fff,#d9dce6);color:#1b1640}
-.anneau{background:rgba(18,12,44,.42)}.anneau b,#pasbox .gros{font:800 italic 46px/1 "Barlow Condensed";text-shadow:none}
+.anneau{background:rgba(18,12,44,.42)}.anneau b,#pasbox .gros,#pasadj .gros{font:800 italic 46px/1 "Barlow Condensed";text-shadow:none}
 .anneau .val{stroke:url(#degrade)}
 .anneau .serie,.bonus{font:800 italic 15px "Barlow Condensed";letter-spacing:.8px;text-transform:uppercase}
 .vues{border-radius:999px;background:rgba(18,12,44,.45);border:1px solid var(--line)}
@@ -1045,16 +1063,16 @@ function ajustement(){ // kcal à ajouter (ou retirer) au Repas 2 d'aujourd'hui
   return Math.round(Math.max(-300,Math.min(300,d))/10)*10;
 }
 function renderPas(){
-  const el=$('#pasbox'),p=pasDuJour(),obj=S.profil.pas,adj=ajustement();
+  if(renderPas.en)return;renderPas.en=1;try{renderPas0()}finally{renderPas.en=0}
+}
+function renderPas0(){
+  const el=$('#pasbox'),p=pasDuJour(),obj=S.profil.pas,adj=ajustement(),n=p.n??0;
   let h='';
-  if(A&&A.dispo()&&!A.autorise())h=`<p style="margin-top:0">Autorise le podomètre pour que tes repas s'adaptent à ton activité.</p><button class="btn" data-act="permpas">Activer le podomètre</button>`;
-  else{
-    const n=p.n??0;
-    h=`<span class="small">Pas depuis ton réveil · ${fr(n*kpp())} kcal brûlées</span><b class="gros">${fr(n)}</b><div class="bar"><i><em style="width:${Math.min(100,n/(obj||1)*100)}%"></em></i><span>objectif ${fr(obj)}</span></div>`;
-    if(!p.auto)h+=`<label style="margin-top:8px">Saisir mes pas du jour<input id="pasman" type="number" inputmode="numeric" value="${p.n??''}"></label>`;
-    if(p.n!=null)h+=`<p class="small" style="margin-bottom:0">${adj>0?`Tu es en avance sur ton objectif : <b>+${fr(adj)} kcal</b> ajoutées au Repas 2.`:adj<0?`Tu es en retard sur ton objectif : <b>${fr(adj)} kcal</b> retirées du Repas 2 pour garder ton déficit.`:'Pile dans ton objectif : le Repas 2 reste tel quel.'}</p>`;
-  }
-  el.innerHTML=h;
+  if(A&&A.dispo()&&!A.autorise())h=`<span class="slot">PODOMÈTRE</span><p style="margin:4px 0 8px">Active le podomètre pour que chaque pas compte dans ton aventure.</p><button class="btn" data-act="permpas">Activer le podomètre</button>`;
+  else if(!p.auto)h=`<label style="margin:0">Saisir mes pas du jour<input id="pasman" type="number" inputmode="numeric" value="${p.n??''}"></label>`;
+  el.innerHTML=h;el.hidden=!h;
+  const t=$('#pasadj');
+  if(t)t.innerHTML=`<span class="small">Énergie dépensée en marchant · ${fr(n)} pas</span><b class="gros">${fr(n*kpp())} kcal</b>`+(p.n!=null?`<p class="small" style="margin-bottom:0">${adj>0?`Tu es en avance sur ton objectif : <b>+${fr(adj)} kcal</b> ajoutées au Repas 2.`:adj<0?`Tu es en retard sur ton objectif : <b>${fr(adj)} kcal</b> retirées du Repas 2.`:`Tu es dans les temps, tes portions restent normales.`}</p>`:'');
   renderSommet();
 }
 
@@ -1717,7 +1735,7 @@ function renderVitrine(){
 /* ---------- Réinitialisation complète ---------- */
 function toutReinitialiser(garderProfil){
   const j=journee(),h=(S.hist||{})[j.cle],prof=S.profil,plan=S.plan,ouvert=S.testOuvert;
-  S={ex:garderProfil?S.ex:{},indispo:garderProfil?S.indispo:[],plan:garderProfil?plan:null,coches:{},pesees:[],jour:j.jour,tab:'semaine',hist:{},defis:{},fete:{},v7:1,testOuvert:ouvert,resetDepuis:j.debut};
+  S={ex:garderProfil?S.ex:{},indispo:garderProfil?S.indispo:[],plan:garderProfil?plan:null,coches:{},pesees:[],jour:j.jour,tab:'defis',hist:{},defis:{},fete:{},v7:1,testOuvert:ouvert,resetDepuis:j.debut};
   S.profil=garderProfil?prof:Object.assign({},PROFIL_DEFAUT);
   if(h)S.hist[j.cle]=h;
   try{localStorage.removeItem(CLE_AVANT)}catch(e){}
@@ -2027,7 +2045,7 @@ function choisir(ty,ban,compte,eviter){
 function generer(){
   const ban=interdits(),compte={};S.plan=[];
   for(let d=0;d<7;d++){const j={};for(const[s,,,ty]of SLOTS)j[s]=choisir(ty,ban,compte,Object.values(j));S.plan.push(j)}
-  S.coches={};S.jour=journee().jour;S.tab='semaine';save();tout();
+  S.coches={};S.jour=journee().jour;S.tab='defis';save();tout();
 }
 function changer(d,s){
   const ty=SLOTS.find(x=>x[0]===s)[3],ban=interdits(),compte={};
@@ -2107,11 +2125,24 @@ function dessiner(){
   svg.innerHTML=`<text x="0" y="${Y(v1-.5)+4}" font-size="12" fill="currentColor" opacity=".6">${fr(v1-.5,1)}</text><text x="0" y="${Y(v0+.5)+4}" font-size="12" fill="currentColor" opacity=".6">${fr(v0+.5,1)}</text><polyline points="${pts}" fill="none" stroke="#e4572e" stroke-width="3" stroke-linejoin="round"/>${p.map((x,i)=>`<circle cx="${X(t[i])}" cy="${Y(v[i])}" r="4" fill="#e4572e"/>`).join('')}`;
 }
 
+
+/* ---------- Aventure : alertes de jeu ---------- */
+function majAlertesAventure(){
+  const box=$('#defisbox');if(!box)return;
+  const rec=box.querySelectorAll('.reclame,[data-act="vaincre"],[data-act="bouclier"]').length;
+  const nb=document.querySelector('nav [data-tab=defis]');if(nb)nb.dataset.pts=rec||'';
+  const st=stats();
+  const hud=`<div class="hud"><div class="${rec?'chaud':''}"><b>${rec}</b><span>action${rec>1?'s':''} à faire</span></div><div><b>${st.serie} j</b><span>série</span></div><div><b>${fr(Math.max(0,st.obj-st.today))}</b><span>pas restants</span></div></div>`;
+  const h=box.querySelector('.hud');if(h)h.outerHTML=hud;else box.insertAdjacentHTML('afterbegin',hud);
+}
+{const _rd=renderDefis;renderDefis=function(){_rd.apply(this,arguments);majAlertesAventure()}}
+
 function onglet(t){
   S.tab=t;save();
   document.querySelectorAll('section').forEach(s=>{s.classList.toggle('on',s.id===t);s.classList.toggle('entre',s.id===t)});
   clearTimeout(window._entre);window._entre=setTimeout(()=>document.querySelectorAll('section.entre').forEach(s=>s.classList.remove('entre')),900);
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  const grp={courses:'semaine',produits:'semaine',suivi:'semaine'}[t]||t;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===grp));
   if(t==='suivi')dessiner();
   if(t==='defis')onPas();
   if(t==='heros')renderHeros();
@@ -2194,6 +2225,7 @@ for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','spor
 });
 initInv();ephInit();
 if(!S.v7){S.v7=1;S.stadeVu=null;save()}
+if(!S.v8){S.v8=1;if(S.tab!=='profil')S.tab='defis';save()}
 $('#pdate').value=today();
 S.indispo=S.indispo.filter(k=>I[k]);
 for(const k in S.coches)if(!I[k])delete S.coches[k];
