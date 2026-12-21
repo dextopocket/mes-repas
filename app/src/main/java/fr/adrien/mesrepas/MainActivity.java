@@ -11,6 +11,10 @@ import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.net.Uri;
+import android.content.Intent;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.work.ExistingPeriodicWorkPolicy;
@@ -22,6 +26,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private WebView web;
     private SensorManager sm;
     private Sensor capteur;
+    private ValueCallback<Uri[]> choix;
 
     static boolean autorise(Context c) {
         return Build.VERSION.SDK_INT < 29
@@ -40,6 +45,16 @@ public class MainActivity extends Activity implements SensorEventListener {
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
         web.addJavascriptInterface(new Pont(), "Android");
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (choix != null) choix.onReceiveValue(null);
+                choix = cb;
+                try { startActivityForResult(p.createIntent(), 42); }
+                catch (Exception e) { choix = null; return false; }
+                return true;
+            }
+        });
         web.setWebViewClient(new android.webkit.WebViewClient() {
             @Override public void onPageFinished(WebView v, String url) { verifierMaj(); }
         });
@@ -82,6 +97,15 @@ public class MainActivity extends Activity implements SensorEventListener {
         super.onRequestPermissionsResult(code, perms, res);
         if (capteur != null && autorise(this)) sm.registerListener(this, capteur, SensorManager.SENSOR_DELAY_NORMAL);
         web.postDelayed(() -> web.evaluateJavascript("window.onPas&&onPas()", null), 1500);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 42 && choix != null) {
+            choix.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            choix = null;
+        }
     }
 
     @Override public void onBackPressed() {
