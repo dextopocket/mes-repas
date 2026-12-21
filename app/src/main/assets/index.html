@@ -163,7 +163,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
     <textarea id="backup" rows="3" placeholder="Colle ici une sauvegarde puis appuie sur Restaurer"></textarea>
     <p class="small" id="bmsg"></p>
     <p class="small" id="version"></p>
-    <p class="small">Crédits : icônes d'objets <a href="https://game-icons.net" style="color:var(--leaf)">game-icons.net</a> (Lorc, Delapouite et contributeurs), licence CC BY 3.0. Portraits créés pour Relife.</p>
+    <p class="small">Crédits : icônes d'objets <a href="https://game-icons.net" style="color:var(--leaf)">game-icons.net</a> (Lorc, Delapouite et contributeurs), licence CC BY 3.0. Particules : canvas-confetti (licence ISC). Portraits créés pour Relife.</p>
   </div>
 </section>
 
@@ -250,6 +250,8 @@ nav button.on{color:var(--tom)}
   <button data-tab="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 <div id="toast" role="status"></div>
+<div id="celebre" role="dialog" aria-live="polite"></div>
+<script src="lib/confetti.js"></script>
 <style>
 /* ---------- Thème « Système » (RPG isekai) ---------- */
 :root{color-scheme:dark;--bg:#060a14;--card:rgba(13,24,46,.86);--ink:#e8f3ff;--mute:#8ea6c6;--green:#0a1428;--leaf:#3ad7ff;--tom:#3ad7ff;--sun:#ffcc4d;--rouge:#ff4d6d;--line:rgba(58,215,255,.22);--grad:linear-gradient(100deg,#1e7bff,#3ad7ff 55%,#9ff3ff);--or:linear-gradient(100deg,#ff9f1c,#ffcc4d 60%,#fff1b8)}
@@ -604,6 +606,50 @@ body.mode-test::before{content:"MODE TEST";position:fixed;top:env(safe-area-inse
 .fond-ap{display:block;width:100%;height:100%;border-radius:10px;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 .fond-ap.plus{display:grid;place-items:center;font:800 italic 30px "Barlow Condensed";color:#fff;background:rgba(255,255,255,.08);border-style:dashed}
 label.objet{cursor:pointer;margin:0;color:var(--ink)}
+#celebre{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(8,4,24,.82);backdrop-filter:blur(6px);text-align:center;padding:20px;overflow:hidden}
+#celebre.on{display:grid;animation:clIn .3s ease-out}#celebre.sort{animation:clOut .38s ease-in forwards}
+@keyframes clIn{from{opacity:0}}@keyframes clOut{to{opacity:0}}
+.cl-boite{position:relative;z-index:2}
+.cl-ruban{display:inline-block;background:linear-gradient(180deg,#fff,#dcdfe8);color:#1b1640;padding:6px 22px;font:800 italic 22px "Barlow Condensed";letter-spacing:2px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.cl-sous{margin:10px 0 0;font:700 italic 18px "Barlow Condensed";letter-spacing:1px;color:#ffd25a}
+.cl-tap{margin-top:18px;font:600 13px "Barlow Condensed";letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#celebre h3{margin:10px 0 0;font:800 italic 34px/1.05 "Barlow Condensed";color:#fff;text-transform:uppercase}
+/* niveau : rayons + compteur qui bascule */
+.cl-rayons{position:absolute;left:50%;top:45%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,rgba(255,210,90,.22) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%);animation:tourne 14s linear infinite}
+.niveau .cl-boite{animation:clZoom .5s cubic-bezier(.2,1.5,.4,1)}@keyframes clZoom{from{transform:scale(.3)}}
+.cl-flip{position:relative;width:200px;height:200px;margin:18px auto 0;perspective:600px}
+.cl-flip span{position:absolute;inset:0;display:grid;place-items:center;border-radius:18px;background:linear-gradient(180deg,#3a3550 0,#2a2540 50%,#1e1a30 50%,#2a2540 100%);box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 -2px 0 rgba(255,255,255,.08);font:800 italic 150px/1 "Barlow Condensed";color:#fff;backface-visibility:hidden}
+.cl-flip span::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.6)}
+.cl-old{animation:flipOut .5s .55s ease-in forwards;transform-origin:50% 50%}
+.cl-new{transform:rotateX(-90deg);animation:flipIn .45s 1.05s cubic-bezier(.2,1.6,.4,1) forwards;color:#ffd25a!important;text-shadow:0 0 30px rgba(255,210,90,.7)}
+@keyframes flipOut{to{transform:rotateX(90deg)}}@keyframes flipIn{to{transform:rotateX(0)}}
+/* badge : chute, rotation, rebond, reflet */
+.cl-halo{position:absolute;left:50%;top:42%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 55%,transparent),transparent 65%);animation:pulseH 1.6s ease-in-out infinite}
+@keyframes pulseH{50%{transform:scale(1.12);opacity:.7}}
+.cl-med{position:relative;width:170px;height:170px;margin:0 auto 16px;perspective:600px;animation:chute .9s cubic-bezier(.3,1.5,.5,1) both}
+.cl-med .med{width:100%;height:100%;animation:pivote 1.1s .2s ease-out both;filter:drop-shadow(0 0 18px var(--rc))}
+.cl-reflet{position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);background-size:250% 100%;mix-blend-mode:overlay;animation:reflet 1.2s 1.2s ease-in-out}
+@keyframes chute{from{transform:translateY(-120vh) scale(.6)}}
+@keyframes pivote{from{transform:rotateY(720deg)}}
+@keyframes reflet{from{background-position:150% 0}to{background-position:-50% 0}}
+.badge .cl-ruban,.badge h3,.badge .cl-sous{animation:monteTxt .5s .9s both}
+@keyframes monteTxt{from{opacity:0;transform:translateY(16px)}}
+/* évolution : charge, flash, ondes, pilier de lumière */
+.cl-pilier{position:absolute;left:50%;top:0;bottom:0;width:180px;margin-left:-90px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ec) 45%,transparent),transparent);opacity:0;animation:pilier 1s 1.6s ease-out forwards}
+@keyframes pilier{30%{opacity:1}to{opacity:.35}}
+.cl-por{position:relative;width:180px;height:180px;margin:0 auto 18px}
+.cl-por .av.portrait{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:4px solid #fff}
+.cl-por>.av{animation:charge 1.6s ease-in both}
+@keyframes charge{0%{filter:none}60%{transform:scale(1.03) translateX(-2px)}70%{transform:scale(1.04) translateX(3px)}80%{transform:scale(1.06) translateX(-3px)}100%{transform:scale(1.08);filter:brightness(3) drop-shadow(0 0 30px var(--ec))}}
+.cl-nouv{position:absolute;inset:0;opacity:0;animation:revele .6s 1.75s ease-out forwards}
+.cl-nouv .av.portrait{box-shadow:0 0 40px var(--ec)}
+@keyframes revele{from{opacity:0;transform:scale(1.25);filter:brightness(3)}to{opacity:1;transform:none;filter:none}}
+.cl-onde{position:absolute;left:50%;top:50%;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;border:4px solid var(--ec);opacity:0;animation:onde3 1.4s 1.75s ease-out forwards}
+.cl-onde.o2{animation-delay:1.95s}.cl-onde.o3{animation-delay:2.15s}
+@keyframes onde3{0%{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(3.2)}}
+.cl-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash2 .7s 1.6s ease-out}
+@keyframes flash2{0%{opacity:0}15%{opacity:1}to{opacity:0}}
+.evolution .cl-ruban,.evolution h3,.evolution .cl-sous{animation:monteTxt .5s 2.1s both}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -909,7 +955,7 @@ function renderDefis(){
   if(s.today>=s.obj&&s.obj>0&&!S.fete[j.cle]){S.fete={[j.cle]:1};save();confettis()}
   const R=70,C=2*Math.PI*R,pc=Math.min(1,s.today/(s.obj||1));
   const vus=S.badgesVus||[],nouveaux=BADGES.filter(([c,,t])=>t(s)&&!vus.includes(c));
-  if(S.nivVu!=null&&s.niv>S.nivVu){const g=recompensesNiveau(S.nivVu,s.niv);toast(`NIVEAU ${s.niv+1} !`,`Rang ${rangDe(s.niv)} · ${g}`)}
+  if(S.nivVu!=null&&s.niv>S.nivVu){const g=recompensesNiveau(S.nivVu,s.niv);celebrer('niveau',{niv:s.niv,sous:`Rang ${rangDe(s.niv)} · ${g}`})}
   else if(nouveaux.length&&S.badgesVus)toast('TITRE OBTENU !',nouveaux[0][1]);
   if(S.nivVu!==s.niv||nouveaux.length){S.nivVu=s.niv;setTimeout(()=>{S.badgesVus=BADGES.filter(([,,t])=>t(s)).map(b=>b[0]);save()},1600)}
   // voyage
@@ -1126,7 +1172,7 @@ function actionTest(x){
   else if(k==='elix'){S.inv.elixirs.mineur++;S.inv.elixirs.majeur++}
   else if(k==='tout')S.inv.own=Object.keys(ITEMS);
   else if(k==='talents')S.xpTalents=(S.xpTalents||0)+10;
-  else if(k==='anim'){if(v==='conf')confettis();if(v==='niv')toast('NIVEAU 12 !','Rang C · +30 ◆ · coffre rare');if(v==='evol'){toast('ÉVOLUTION !','Test de l’animation');document.querySelectorAll('.av').forEach(a=>{a.classList.remove('evolue');void a.offsetWidth;a.classList.add('evolue')})}if(v==='coffre'){S.inv.coffres.legendaire++;save();ouvrirCoffre('legendaire')}if(v==='badge')toast('BADGE OBTENU !','Badge de test · +25 ◆');return}
+  else if(k==='anim'){if(v==='conf')confettis();if(v==='niv')celebrer('niveau',{niv:11,sous:'Rang C · +30 ◆ · coffre rare'});if(v==='evol'){const sd=stadeDe(stats().niv);celebrer('evolution',{avant:Math.max(0,sd-1),sd:Math.max(1,sd)})}if(v==='coffre'){S.inv.coffres.legendaire++;save();ouvrirCoffre('legendaire')}if(v==='badge'){for(const r of['rare','legendaire']){const b=COLLEC.find(x=>x.r===r);celebrer('badge',{b,n:1})}}return}
   else if(k==='off'){try{const a=localStorage.getItem(CLE_AVANT);if(a){S=JSON.parse(a);localStorage.removeItem(CLE_AVANT)}}catch(e){}S.test=false;delete S.pasTest;save();initInv();tout();toast('MODE TEST TERMINÉ','Ta progression est restaurée');return}
   else if(k==='garder'){S.test=false;delete S.pasTest;try{localStorage.removeItem(CLE_AVANT)}catch(e){}save();tout();return}
   save();tout();onglet('profil');
@@ -1234,7 +1280,7 @@ function verifierBadges(s){
   S.collec=S.collec||{};S.flags=S.flags||{};S.flags.maxCr=Math.max(S.flags.maxCr||0,S.inv.cristaux);
   const nouveaux=[];
   for(let tour=0;tour<2;tour++)for(const b of COLLEC)if(!S.collec[b.id]&&b.m(s)>=b.v){S.collec[b.id]=journee().cle;S.inv.cristaux+=VALEUR_BADGE[b.r];nouveaux.push(b)}
-  if(nouveaux.length){save();S.badgeNeuf=nouveaux.map(b=>b.id);setTimeout(()=>toast(nouveaux.length>1?`${nouveaux.length} BADGES OBTENUS !`:'BADGE OBTENU !',nouveaux.length>1?`+${nouveaux.reduce((a,b)=>a+VALEUR_BADGE[b.r],0)} ◆`:`${nouveaux[0].nom} · +${VALEUR_BADGE[nouveaux[0].r]} ◆`),3000)}
+  if(nouveaux.length){save();S.badgeNeuf=nouveaux.map(b=>b.id);const ord=['mythique','legendaire','epique','rare','commun'],top=[...nouveaux].sort((x,y)=>ord.indexOf(x.r)-ord.indexOf(y.r))[0];celebrer('badge',{b:top,n:nouveaux.length})}
 }
 function medaille(b,ok){
   const c=ok?RARETES[b.r][1]:'#3a4a6a',f=ok?'#0d2350':'#0a1430';
@@ -1277,6 +1323,37 @@ function chargerPhoto(file){
   r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1080/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
     S.fondPerso=c.toDataURL('image/jpeg',.78);S.inv.eq.fond='perso';save();appliquerFond();renderHeros();toast('FOND PERSONNALISÉ','Ta photo est en place')};im.src=r.result};
   r.readAsDataURL(file);
+}
+/* ---------- Célébrations : niveau, badge, évolution ---------- */
+const fileCeleb=[];let celebEnCours=false;
+function celebrer(type,data){fileCeleb.push([type,data]);if(!celebEnCours)suivanteCeleb()}
+function suivanteCeleb(){
+  const x=fileCeleb.shift();const el=$('#celebre');
+  if(!x){celebEnCours=false;el.className='';el.innerHTML='';return}
+  celebEnCours=true;const[type,d]=x;el.className='on '+type;
+  const fermer=()=>{clearTimeout(el._t);el.classList.add('sort');setTimeout(suivanteCeleb,380)};
+  el.onclick=fermer;
+  const C=window.confetti?window.confetti:null,boum=o=>C&&C(Object.assign({zIndex:60,disableForReducedMotion:true},o));
+  if(type==='niveau'){
+    const avant=String(d.niv),apres=String(d.niv+1);
+    el.innerHTML=`<div class="cl-rayons"></div><div class="cl-boite"><span class="cl-ruban">NIVEAU SUPÉRIEUR</span>
+<div class="cl-flip"><span class="cl-old">${avant}</span><span class="cl-new">${apres}</span></div>
+<p class="cl-sous">${esc(d.sous||'')}</p><p class="cl-tap">Touche pour continuer</p></div>`;
+    setTimeout(()=>{boum({particleCount:90,angle:60,spread:60,origin:{x:0,y:.9},colors:['#ffd25a','#ffb02e','#fff3c4']});boum({particleCount:90,angle:120,spread:60,origin:{x:1,y:.9},colors:['#ffd25a','#ffb02e','#fff3c4']})},650);
+    el._t=setTimeout(fermer,3400);
+  }else if(type==='badge'){
+    const b=d.b,col=RARETES[b.r][1];el.style.setProperty('--rc',col);
+    el.innerHTML=`<div class="cl-halo"></div><div class="cl-boite"><div class="cl-med">${medaille(b,true)}<i class="cl-reflet"></i></div>
+<span class="cl-ruban">BADGE OBTENU${d.n>1?` · +${d.n-1} AUTRE${d.n>2?'S':''}`:''}</span><h3>${esc(b.nom)}</h3><p class="cl-sous">${RARETES[b.r][0]} · +${VALEUR_BADGE[b.r]} ◆</p><p class="cl-tap">Touche pour continuer</p></div>`;
+    setTimeout(()=>boum({particleCount:60,spread:100,startVelocity:28,scalar:1.1,shapes:['star'],colors:[col,'#ffffff'],origin:{y:.42}}),900);
+    el._t=setTimeout(fermer,3200);
+  }else if(type==='evolution'){
+    const col=CADRES[d.sd]||'#ffffff';el.style.setProperty('--ec',col);
+    el.innerHTML=`<div class="cl-pilier"></div><div class="cl-boite"><div class="cl-por">${avatarSVG(Math.max(0,d.avant),'ev0','grand')}<div class="cl-nouv">${avatarSVG(d.sd,'ev1','grand')}</div><i class="cl-onde"></i><i class="cl-onde o2"></i><i class="cl-onde o3"></i></div>
+<span class="cl-ruban">ÉVOLUTION</span><h3>${esc(FORMES[d.sd][0])}</h3><p class="cl-sous">Rang ${LETTRES[d.sd]}</p><p class="cl-tap">Touche pour continuer</p></div><div class="cl-flash"></div>`;
+    setTimeout(()=>{boum({particleCount:140,spread:160,startVelocity:40,origin:{y:.4},colors:[col,'#ffffff']})},1900);
+    el._t=setTimeout(fermer,5200);
+  }
 }
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
 const PORTRAITS=['rang-r','rang-e','rang-d','rang-c','rang-b','rang-a','rang-s']; // Recrue, E, D, C, B, A, S
@@ -1527,7 +1604,7 @@ function renderSommet(){
   $('#stepper').innerHTML=`<i style="width:${Math.min(100,(sd+Math.min(1,(st.niv+1-RANG_NIV[sd])/((RANG_NIV[sd+1]||RANG_NIV[sd]+1)-RANG_NIV[sd])))/6*100)}%"></i>`+LETTRES.map((l,i)=>`<span class="${i<sd?'fait':i===sd?'ici':''}">${i<sd?'✓':l}</span>`).join('');
   const pdn=ptsDispo(st),nb=document.querySelector('nav [data-tab=heros]');if(nb)nb.dataset.pts=pdn||'';
   const sig=sd+JSON.stringify(S.inv.eq)+elemDefaut(st.niv);if($('#avhaut').dataset.s!==sig){$('#avhaut').innerHTML=avatarSVG(sd,'h');$('#avhaut').dataset.s=sig}
-  if(S.stadeVu!=null&&sd>S.stadeVu){toast('ÉVOLUTION !',`${S.profil.nomAv||'Joueur'} devient ${FORMES[sd][0]} · Rang ${rangDe(st.niv)}`);document.querySelectorAll('.av').forEach(a=>a.classList.add('evolue'))}
+  if(S.stadeVu!=null&&sd>S.stadeVu)celebrer('evolution',{avant:S.stadeVu,sd});
   if(S.stadeVu!==sd){S.stadeVu=sd;save()}
   const bo=boostActif();
   $('#ascension').textContent=(pc>=2?'Limite brisée !':pc>=1.5?'Surcharge II !':pc>=1.25?'Surcharge I !':pc>=1?'Objectif atteint, continue pour la Surcharge !':`Énergie du jour : ${Math.floor(pc*100)} %`)+(bo?` · élixir ${fmtM(bo.m)}`:'');
