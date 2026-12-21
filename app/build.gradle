@@ -1,4 +1,7 @@
 plugins { id 'com.android.application' }
+
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
 android {
     namespace 'fr.adrien.mesrepas'
     compileSdk 34
@@ -6,12 +9,26 @@ android {
         applicationId 'fr.adrien.mesrepas'
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode run
+        versionName "1.${run}"
+    }
+    signingConfigs {
+        fixe {
+            storeFile file('cle.keystore')
+            storePassword System.getenv('KS_PASS') ?: ''
+            keyAlias 'mesrepas'
+            keyPassword System.getenv('KS_PASS') ?: ''
+        }
+    }
+    buildTypes {
+        debug { if (System.getenv('KS_PASS')) signingConfig signingConfigs.fixe }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
-dependencies { implementation 'androidx.work:work-runtime:2.9.1' }
+dependencies {
+    implementation 'androidx.work:work-runtime:2.9.1'
+    implementation 'androidx.core:core:1.13.1'
+}

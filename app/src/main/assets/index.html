@@ -48,6 +48,11 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
   <p id="sous">Des repas simples, calés sur ton corps et ton objectif.</p>
   <div id="cible"></div>
 </header>
+<style>
+#maj{display:none;background:var(--tom);color:#fff;padding:12px 16px;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#maj.on{display:flex}#maj button{background:#fff;color:var(--tom);border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:700}
+</style>
+<div id="maj"><span id="majtxt">Une nouvelle version est disponible.</span><button data-act="maj">Mettre à jour</button></div>
 <main>
 
 <style>
@@ -130,6 +135,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
     <div class="row"><button class="btn alt" data-act="exp">Copier mes données</button><button class="btn alt" data-act="imp">Restaurer</button></div>
     <textarea id="backup" rows="3" placeholder="Colle ici une sauvegarde puis appuie sur Restaurer"></textarea>
     <p class="small" id="bmsg"></p>
+    <p class="small" id="version"></p>
   </div>
 </section>
 
@@ -574,6 +580,7 @@ document.addEventListener('click',e=>{
   const act=a.dataset.act;
   if(act==='gen')generer();
   else if(act==='permpas')A.demander();
+  else if(act==='maj'){$('#majtxt').textContent='Préparation…';A.installerMaj()}
   else if(act==='apppas'){S.profil.pas=+a.dataset.n;$('#pas').value=S.profil.pas;save();renderBesoins();renderPas();renderPlan();renderCourses();renderDefis()}
   else if(act==='jour'){S.jour=+a.dataset.d;save();renderPlan()}
   else if(act==='swap')changer(S.jour,a.dataset.s);
@@ -604,6 +611,13 @@ for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','spor
   save();renderBesoins();renderPas();renderPlan();renderCourses();renderDefis();
 });
 $('#pdate').value=today();
+window.onMaj=v=>{$('#majtxt').textContent=`La version 1.${v} est disponible.`;$('#maj').classList.add('on')};
+window.onMajEtat=e=>{const t=$('#majtxt');
+  if(e.etat==='telechargement')t.textContent=`Téléchargement… ${e.pc>=0?e.pc+' %':''}`;
+  else if(e.etat==='autorisation')t.textContent='Autorise « Mes repas » à installer des applis, puis reviens et appuie à nouveau.';
+  else if(e.etat==='installation')t.textContent='Confirme l\'installation.';
+  else t.textContent='Échec du téléchargement. Vérifie ta connexion et réessaie.'};
+if(A&&A.version)$('#version').textContent='Version 1.'+A.version();
 S.jour=journee().jour;
 setInterval(()=>{if(S.tab==='semaine'||S.tab==='defis')onPas()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPas()});

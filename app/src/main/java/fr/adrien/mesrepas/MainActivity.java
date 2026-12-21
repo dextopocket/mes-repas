@@ -40,12 +40,28 @@ public class MainActivity extends Activity implements SensorEventListener {
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
         web.addJavascriptInterface(new Pont(), "Android");
+        web.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) { verifierMaj(); }
+        });
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("pas",
             ExistingPeriodicWorkPolicy.KEEP,
             new PeriodicWorkRequest.Builder(StepWorker.class, 15, TimeUnit.MINUTES).build());
+    }
+
+    private String majUrl = null;
+
+    private void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
+
+    private void verifierMaj() {
+        new Thread(() -> {
+            org.json.JSONObject o = MiseAJour.chercher(this);
+            if (o == null) return;
+            majUrl = o.optString("url");
+            js("window.onMaj&&onMaj(" + o.optLong("version") + ")");
+        }).start();
     }
 
     @Override protected void onResume() {
@@ -81,6 +97,11 @@ public class MainActivity extends Activity implements SensorEventListener {
                 if (Build.VERSION.SDK_INT >= 29)
                     requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, 1);
             });
+        }
+        @JavascriptInterface public String version() { return String.valueOf(MiseAJour.versionActuelle(MainActivity.this)); }
+        @JavascriptInterface public void installerMaj() {
+            if (majUrl == null) return;
+            runOnUiThread(() -> MiseAJour.installer(MainActivity.this, majUrl, e -> js("window.onMajEtat&&onMajEtat(" + e + ")")));
         }
         @JavascriptInterface public String pasEntre(String a, String b) {
             try { return String.valueOf(StepStore.entre(MainActivity.this, Long.parseLong(a), Long.parseLong(b))); }
