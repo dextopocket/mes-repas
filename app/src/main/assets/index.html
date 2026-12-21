@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f2830">
+<meta name="theme-color" content="#060a14">
 <title>Mes repas</title>
 <meta name="claude:search" content="Application de planification de repas qui calcule les besoins caloriques à partir du sexe, de l'âge, de la taille, du poids, des horaires et des pas comptés par le podomètre. Elle propose une semaine de repas simples et équilibrés, portions ajustées à l'objectif, avec liste de courses, choix des produits disponibles et suivi du poids. Fonctionne hors connexion.">
 <style>
 @font-face{font-family:Rubik;font-weight:400;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Rubik;font-weight:600 700;src:url(fonts/rubik-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:"Chakra Petch";font-weight:500;src:url(fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:"Chakra Petch";font-weight:600 700;src:url(fonts/chakra-petch-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Rubik;font-weight:800 900;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#fff6ec,#0b1f25);--card:light-dark(#ffffff,#12313a);--ink:light-dark(#10232a,#f3f7f5);--mute:light-dark(#5d6c70,#9db4b8);--green:#0f2830;--leaf:light-dark(#0c9a6a,#3ddc97);--tom:#ff5a1f;--sun:#ffc23c;--line:light-dark(#efe2d3,#21474f);--grad:linear-gradient(120deg,#ff5a1f,#ff9a1f 60%,#ffc23c)}
 *{box-sizing:border-box;min-width:0}
@@ -47,25 +49,29 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 .warn{border-left:4px solid var(--tom);padding:8px 12px;background:var(--bg);border-radius:8px;margin-top:10px;font-size:14px}
 </style>
 <header>
-  <svg id="scene" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg id="scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-      <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2830"/><stop offset=".62" stop-color="#1d4a52"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
-      <radialGradient id="halo"><stop offset="0" stop-color="#ffc23c" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="ciel" cx=".78" cy=".35" r=".9"><stop offset="0" stop-color="#1b3d7a"/><stop offset=".45" stop-color="#0b1630"/><stop offset="1" stop-color="#060a14"/></radialGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#9ff3ff" stop-opacity=".55"/><stop offset="1" stop-color="#1e7bff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b36"/><stop offset="1" stop-color="#060a14"/></linearGradient>
     </defs>
-    <rect width="400" height="180" fill="url(#ciel)"/>
-    <g class="etoiles" fill="#fff"><circle cx="40" cy="22" r="1.3"/><circle cx="96" cy="48" r="1"/><circle cx="160" cy="18" r="1.4"/><circle cx="222" cy="36" r="1"/><circle cx="352" cy="20" r="1.3"/><circle cx="380" cy="58" r="1"/><circle cx="20" cy="70" r="1"/><circle cx="268" cy="12" r="1.1"/></g>
-    <g class="soleil"><circle cx="362" cy="96" r="60" fill="url(#halo)"/><circle cx="362" cy="96" r="20" fill="#ffc23c"/></g>
-    <path d="M0,180 L0,118 L60,86 L110,112 L170,70 L235,110 L290,84 L340,104 L400,80 L400,180Z" fill="#163d45"/>
-    <path d="M0,180 L0,150 L80,120 L150,140 L300,40 L360,110 L400,96 L400,180Z" fill="#0b2228"/>
-    <path d="M300,40 L282,58 L292,56 L300,48 L310,57 L318,60Z" fill="#fff" opacity=".85"/>
-    <path id="sentier" d="M196,180 L262,158 L230,138 L292,120 L256,100 L308,84 L278,66 L300,40" fill="none" stroke="#ffc23c" stroke-width="2" stroke-dasharray="4 5" opacity=".75"/>
-    <g transform="translate(300 40)"><line x1="0" y1="0" x2="0" y2="-24" stroke="#fff" stroke-width="2"/><path class="drapeau" d="M0,-24 L18,-19 L0,-13Z" fill="#ff5a1f"/></g>
-    <g id="grimpeur" transform="translate(196 180)"><circle class="onde" r="9" fill="#ffc23c" opacity=".5"/><circle r="5.5" fill="#ffc23c" stroke="#0b2228" stroke-width="2"/></g>
+    <rect width="400" height="200" fill="url(#ciel)"/>
+    <g class="vitesse" opacity=".16" stroke="#9ff3ff" stroke-width="1.2">
+      <line x1="312" y1="70" x2="312" y2="-160"/><line x1="312" y1="70" x2="470" y2="-90"/><line x1="312" y1="70" x2="540" y2="70"/><line x1="312" y1="70" x2="470" y2="230"/><line x1="312" y1="70" x2="312" y2="300"/><line x1="312" y1="70" x2="150" y2="230"/><line x1="312" y1="70" x2="80" y2="70"/><line x1="312" y1="70" x2="150" y2="-90"/>
+      <line x1="312" y1="70" x2="390" y2="-150" stroke-width=".6"/><line x1="312" y1="70" x2="540" y2="0" stroke-width=".6"/><line x1="312" y1="70" x2="540" y2="160" stroke-width=".6"/><line x1="312" y1="70" x2="390" y2="300" stroke-width=".6"/><line x1="312" y1="70" x2="220" y2="300" stroke-width=".6"/><line x1="312" y1="70" x2="80" y2="160" stroke-width=".6"/><line x1="312" y1="70" x2="80" y2="-20" stroke-width=".6"/><line x1="312" y1="70" x2="230" y2="-150" stroke-width=".6"/>
+    </g>
+    <g class="lune"><circle cx="312" cy="70" r="70" fill="url(#halo)"/><circle cx="312" cy="70" r="30" fill="#dff8ff"/><circle cx="324" cy="62" r="27" fill="#bfe9ff" opacity=".35"/></g>
+    <g fill="#fff" opacity=".8"><circle cx="30" cy="150" r="1"/><circle cx="210" cy="20" r="1.2"/><circle cx="380" cy="160" r="1"/><circle cx="250" cy="120" r=".8"/><circle cx="160" cy="100" r=".9"/></g>
+    <path d="M0,200 L0,168 L40,160 L40,146 L58,146 L58,132 L72,132 L72,152 L104,152 L104,124 L122,124 L122,112 L134,112 L134,124 L150,124 L150,158 L182,158 L182,140 L210,140 L210,160 L250,160 L250,118 L262,108 L274,118 L274,150 L300,150 L300,134 L322,134 L322,156 L352,156 L352,128 L372,128 L372,150 L400,150 L400,200Z" fill="url(#sol)"/>
+    <g fill="#ffcc4d" opacity=".7"><rect x="108" y="130" width="3" height="4"/><rect x="116" y="138" width="3" height="4"/><rect x="62" y="138" width="3" height="4"/><rect x="256" y="126" width="3" height="4"/><rect x="356" y="136" width="3" height="4"/><rect x="306" y="140" width="3" height="4"/></g>
+    <g class="particules" fill="#3ad7ff"><circle cx="40" cy="200" r="1.6"/><circle cx="90" cy="205" r="1.1"/><circle cx="140" cy="200" r="1.8"/><circle cx="190" cy="210" r="1.2"/><circle cx="240" cy="200" r="1.5"/><circle cx="290" cy="206" r="1"/><circle cx="340" cy="200" r="1.7"/><circle cx="380" cy="210" r="1.2"/><circle cx="20" cy="210" r="1"/><circle cx="220" cy="215" r="1.4"/></g>
   </svg>
   <div class="titre">
     <h1>Mes repas</h1>
-    <p id="sous">Le sommet se gagne pas à pas.</p>
+    <p id="sous"></p>
+    <div id="rang"><span class="lettre">E</span><span><small>Niveau 1</small><b>Novice</b></span></div>
     <p id="ascension"></p>
+    <div id="energie"><i></i></div>
   </div>
   <div id="cible"></div>
 </header>
@@ -199,7 +205,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 @media(max-width:400px){.anneau{grid-template-columns:120px minmax(0,1fr)}.anneau>svg{width:120px;height:120px}}
 </style>
 <section id="defis">
-  <h2>Mes défis</h2>
+  <h2>Quêtes</h2>
   <div id="defisbox"></div>
 </section>
 <div id="fete"></div>
@@ -229,90 +235,116 @@ nav button.on{color:var(--tom)}
   <button data-tab="semaine"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semaine</button>
   <button data-tab="courses"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Courses</button>
   <button data-tab="produits"><svg viewBox="0 0 24 24"><path d="M4 10l1-5h14l1 5M4 10h16v10H4zM10 20v-6h4v6"/></svg>Magasins</button>
-  <button data-tab="defis"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Défis</button>
+  <button data-tab="defis"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Quêtes</button>
   <button data-tab="suivi"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Suivi</button>
   <button data-tab="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 <div id="toast" role="status"></div>
 <style>
-/* ---------- Thème « ascension » ---------- */
-header{position:relative;padding:0;background:var(--green);overflow:hidden}
-#scene{display:block;width:100%;height:calc(190px + env(safe-area-inset-top))}
-header .titre{position:absolute;top:calc(14px + env(safe-area-inset-top));left:18px;right:18px}
-header h1{font-size:34px;font-weight:800;letter-spacing:-1px;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-header p{margin:2px 0 0;font-size:15px;opacity:.95}
-#ascension{font-weight:700;color:var(--sun);font-size:14px}
-#cible{margin:0;padding:12px 16px 16px;background:var(--green);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#cible span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 8px;font-size:12px;color:#cfe0e2}
-#cible span:first-child{background:var(--grad);border:0;color:#fff}
-#cible b{font-size:15px;color:#fff;white-space:nowrap}
-.etoiles circle{animation:scintille 3s ease-in-out infinite}
-.etoiles circle:nth-child(2n){animation-delay:1.2s}.etoiles circle:nth-child(3n){animation-delay:2.1s}
-@keyframes scintille{50%{opacity:.2}}
-.soleil{animation:leve 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-@keyframes leve{to{transform:translateY(-8px) scale(1.04)}}
-.drapeau{transform-origin:0 -19px;animation:flotte 1.2s ease-in-out infinite alternate}
-@keyframes flotte{to{transform:scaleX(.8) skewY(6deg)}}
-#grimpeur{transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
-.onde{animation:onde 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes onde{from{transform:scale(.6);opacity:.7}to{transform:scale(2.2);opacity:0}}
+/* ---------- Thème « Système » (RPG isekai) ---------- */
+:root{color-scheme:dark;--bg:#060a14;--card:rgba(13,24,46,.86);--ink:#e8f3ff;--mute:#8ea6c6;--green:#0a1428;--leaf:#3ad7ff;--tom:#3ad7ff;--sun:#ffcc4d;--rouge:#ff4d6d;--line:rgba(58,215,255,.22);--grad:linear-gradient(100deg,#1e7bff,#3ad7ff 55%,#9ff3ff);--or:linear-gradient(100deg,#ff9f1c,#ffcc4d 60%,#fff1b8)}
+body{background:radial-gradient(1200px 600px at 50% -10%,#14254a 0,#060a14 60%) fixed,#060a14}
+h1,h2,h3,.slot,nav button,.btn,#cible b,.gros,.anneau b,.days button{font-family:"Chakra Petch",Rubik,sans-serif}
+header{position:relative;padding:0;background:#060a14;overflow:hidden;border-bottom:1px solid var(--line)}
+#scene{display:block;width:100%;height:calc(200px + env(safe-area-inset-top))}
+.vitesse{transform-box:fill-box;transform-origin:center;animation:tourne 40s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.lune{animation:respire 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes respire{to{transform:scale(1.05);opacity:.85}}
+.particules circle{animation:monteP 5s linear infinite}
+.particules circle:nth-child(2n){animation-duration:7s;animation-delay:-2s}.particules circle:nth-child(3n){animation-duration:6s;animation-delay:-4s}
+@keyframes monteP{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-190px);opacity:0}}
+header .titre{position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;right:18px}
+header h1{font-size:36px;font-weight:700;letter-spacing:.5px;text-shadow:0 0 18px rgba(58,215,255,.7),0 0 2px #fff}
+header p{margin:2px 0 0;font-size:15px;color:#cfe6ff}
+#rang{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:6px 12px 6px 6px;background:rgba(6,12,26,.7);border:1px solid var(--line);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#rang .lettre{width:38px;height:38px;display:grid;place-items:center;font:700 22px "Chakra Petch";color:#060a14;background:var(--or);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:brillance 2.4s ease-in-out infinite}
+@keyframes brillance{50%{filter:drop-shadow(0 0 8px #ffcc4d) brightness(1.2)}}
+#rang small{display:block;font-size:12px;color:var(--mute)}#rang b{font-family:"Chakra Petch";font-size:15px}
+#ascension{margin-top:8px;font:600 13px "Chakra Petch";color:var(--leaf)}
+#energie{height:8px;width:min(260px,70%);margin-top:4px;background:rgba(58,215,255,.12);border:1px solid var(--line)}
+#energie i{display:block;height:100%;background:var(--grad);box-shadow:0 0 12px #3ad7ff;transition:width 1.2s cubic-bezier(.2,.9,.25,1)}
+#cible{margin:0;padding:12px 16px 16px;background:transparent;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#cible span{background:rgba(13,24,46,.8);border:1px solid var(--line);border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);padding:6px 8px;font-size:12px;color:var(--mute)}
+#cible span:first-child{background:linear-gradient(160deg,rgba(30,123,255,.35),rgba(58,215,255,.12));color:#cfe6ff}
+#cible b{font-size:16px;color:#fff;white-space:nowrap}
 
-h2{font-size:30px;font-weight:800;letter-spacing:-.8px;margin:10px 0 14px}
-h2::after{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--grad);margin-top:6px}
-.card{border-radius:20px;padding:16px;box-shadow:0 1px 0 var(--line),0 8px 24px light-dark(rgba(90,50,10,.07),rgba(0,0,0,.25))}
-section.entre .card{animation:monte .55s cubic-bezier(.2,.9,.25,1.15) both}
-section.entre .card:nth-of-type(2){animation-delay:.06s}section.entre .card:nth-of-type(3){animation-delay:.12s}section.entre .card:nth-of-type(4){animation-delay:.18s}
-section.entre .card:nth-of-type(5){animation-delay:.24s}section.entre .card:nth-of-type(n+6){animation-delay:.3s}
-@keyframes monte{from{opacity:0;transform:translateY(18px) scale(.98)}}
-.slot{font-size:12px;font-weight:700;color:var(--tom);text-transform:none;letter-spacing:.2px}
-input,select,textarea{border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fffaf4,#0e2a31)}
-input:focus,select:focus{border-color:var(--tom);outline:0;box-shadow:0 0 0 3px rgba(255,90,31,.2)}
-.btn{position:relative;overflow:hidden;background:var(--grad);border-radius:14px;padding:0 20px;font-weight:800;box-shadow:0 6px 18px rgba(255,90,31,.35);transition:transform .15s}
+h2{font-size:26px;font-weight:700;letter-spacing:1px;margin:12px 0 14px;display:flex;align-items:center;gap:10px;text-shadow:0 0 14px rgba(58,215,255,.5)}
+h2::before{content:"";width:10px;height:10px;background:var(--leaf);transform:rotate(45deg);box-shadow:0 0 10px var(--leaf)}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.card{position:relative;border-radius:0;background:var(--card);border:1px solid var(--line);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:inset 0 0 24px rgba(58,215,255,.07);padding:16px;backdrop-filter:blur(6px)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--leaf),transparent);opacity:.7}
+section.entre .card{animation:apparait .5s cubic-bezier(.2,.9,.25,1.1) both}
+section.entre .card:nth-of-type(2){animation-delay:.07s}section.entre .card:nth-of-type(3){animation-delay:.14s}section.entre .card:nth-of-type(4){animation-delay:.21s}section.entre .card:nth-of-type(n+5){animation-delay:.28s}
+@keyframes apparait{from{opacity:0;transform:scaleY(.04);filter:brightness(3)}60%{opacity:1;transform:scaleY(1.02)}}
+.slot{font-size:12px;font-weight:700;color:var(--leaf);letter-spacing:.6px}
+.small{color:var(--mute)}
+label{color:var(--mute)}
+input,select,textarea{border-radius:0;border:1px solid var(--line);background:rgba(6,12,26,.8);color:var(--ink)}
+input:focus,select:focus{border-color:var(--leaf);outline:0;box-shadow:0 0 0 3px rgba(58,215,255,.18),0 0 14px rgba(58,215,255,.3)}
+.chk input{accent-color:#3ad7ff}
+.btn{position:relative;overflow:hidden;border-radius:0;background:var(--grad);color:#04101f;font-weight:700;letter-spacing:.5px;padding:0 22px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none;filter:drop-shadow(0 0 10px rgba(58,215,255,.45));transition:transform .15s}
 .btn:active,.swap:active,.days button:active,nav button:active{transform:scale(.94)}
-.btn:not(.alt)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:brille 3.5s ease-in-out infinite}
-@keyframes brille{60%,100%{transform:translateX(120%)}}
-.btn.alt{background:transparent;color:var(--tom);border:2px solid var(--tom);box-shadow:none}
-.bar i{height:12px;border-radius:6px}
-.bar i em{border-radius:6px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 7px,transparent 7px 14px),var(--grad);background-size:20px 20px,100% 100%;animation:rayures 1s linear infinite;transition:width .9s cubic-bezier(.2,.9,.25,1)}
-@keyframes rayures{to{background-position:20px 0,0 0}}
-.days button{border-radius:14px;font-weight:700;transition:transform .15s}
-.days button.on{background:var(--grad);border-color:transparent;box-shadow:0 4px 12px rgba(255,90,31,.35)}
-.swap{border-radius:14px;color:var(--tom);font-weight:800;transition:transform .3s}
+.btn:not(.alt)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-120%);animation:brille 3s ease-in-out infinite}
+@keyframes brille{55%,100%{transform:translateX(120%)}}
+.btn.alt{background:rgba(58,215,255,.08);color:var(--leaf);border:1px solid var(--leaf);filter:none}
+.bar i{height:10px;border-radius:0;background:rgba(58,215,255,.1);border:1px solid var(--line)}
+.bar i em{border-radius:0;background:var(--grad);box-shadow:0 0 10px rgba(58,215,255,.7);transition:width .9s cubic-bezier(.2,.9,.25,1);position:relative;overflow:hidden}
+.bar i em::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);width:40%;animation:flux 1.8s linear infinite}
+@keyframes flux{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.bar span:last-child{color:var(--mute)}
+.days button{border-radius:0;background:rgba(13,24,46,.8);border:1px solid var(--line);color:var(--ink);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.days button.on{background:var(--grad);color:#04101f;border-color:transparent}
+.swap{border-radius:0;background:rgba(58,215,255,.08);border:1px solid var(--line);color:var(--leaf);transition:transform .35s}
 .swap:hover{transform:rotate(180deg)}
-.meal h3{font-weight:800}
-.meal summary{color:var(--tom)}
-.stat div{background:light-dark(#fff3e6,#0e2a31)}
-.stat b{font-weight:800}
-.warn{border-left-color:var(--sun)}
-#pasbox{background:var(--green);color:#fff}#pasbox .small{color:#cfe0e2}#pasbox .gros{font-size:40px;font-weight:800;display:block;line-height:1.05}#pasbox p b{color:var(--sun)}
-#pasbox .bar span:last-child{color:#cfe0e2}#pasbox .bar i{background:rgba(255,255,255,.14)}
-#pasbox label{color:#cfe0e2}#pasbox input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
-.anneau{background:var(--green);color:#fff}.anneau .small{color:#cfe0e2}.anneau .fond{stroke:rgba(255,255,255,.12)}
-.anneau .val{stroke:url(#degrade)}
-.anneau.sommet>svg{animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{filter:drop-shadow(0 0 14px #ffc23c)}}
-.anneau b{font-size:42px;font-weight:800}
-.anneau .serie{display:inline-flex;align-items:center;gap:6px;background:var(--grad);padding:5px 12px 5px 8px}
-.flamme{width:18px;height:22px;transform-origin:50% 100%;animation:flamme .5s ease-in-out infinite alternate}
-@keyframes flamme{to{transform:scaleY(1.12) rotate(3deg)}}
-.route{height:16px;border-radius:8px}
-.route i{background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 7px,transparent 7px 14px),var(--grad);background-size:20px 20px,100%;animation:rayures 1s linear infinite;position:relative}
-.badges div{border-radius:16px;transition:transform .2s;background:light-dark(#fff3e6,#0e2a31)}
-.badges div.on{box-shadow:inset 0 0 0 2px var(--tom);background:light-dark(#fff,#12313a)}
-.badges div.on b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meal h3{font-family:Rubik,sans-serif;font-weight:800}
+.meal summary{color:var(--leaf)}
+.meal li::marker{color:var(--leaf)}
+.stat div{background:rgba(6,12,26,.7);border:1px solid var(--line);border-radius:0}
+.stat b{font-family:"Chakra Petch";color:#fff}
+.warn{background:rgba(255,77,109,.08);border-left:3px solid var(--rouge);border-radius:0}
+.rayon h3{color:var(--leaf)}
+#pasbox .gros{font-size:44px;font-weight:700;display:block;line-height:1.05;color:#fff;text-shadow:0 0 18px rgba(58,215,255,.7)}
+#pasbox p b{color:var(--sun)}
+.anneau{background:var(--card)}
+.anneau .fond{stroke:rgba(58,215,255,.12)}
+.anneau .val{stroke:url(#degrade);filter:drop-shadow(0 0 6px #3ad7ff)}
+.anneau.sommet>svg{animation:aura 1.4s ease-in-out infinite}
+@keyframes aura{50%{filter:drop-shadow(0 0 18px #3ad7ff) drop-shadow(0 0 30px #1e7bff)}}
+.anneau b{font-size:44px;font-weight:700;color:#fff;text-shadow:0 0 18px rgba(58,215,255,.7)}
+.anneau .serie{display:inline-flex;align-items:center;gap:6px;border-radius:0;background:linear-gradient(100deg,#ff4d6d,#ff9f1c);color:#fff;padding:5px 12px 5px 8px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.flamme{width:18px;height:22px;transform-origin:50% 100%;animation:flamme .45s ease-in-out infinite alternate}
+@keyframes flamme{to{transform:scaleY(1.15) rotate(4deg)}}
+.route{height:12px;border-radius:0;background:rgba(58,215,255,.1);border:1px solid var(--line)}
+.route i{background:var(--or);box-shadow:0 0 10px #ffcc4d}
+.statut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:10px 0 4px}
+.statut div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0;font-size:14px}
+.statut b{font-family:"Chakra Petch";color:#fff}
+.quete{border-color:rgba(255,204,77,.4)}
+.quete::before{background:linear-gradient(90deg,transparent,#ffcc4d,transparent)}
+.quete .slot{color:var(--sun)}
+.badges div{border-radius:0;background:rgba(6,12,26,.7);border:1px solid var(--line);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.badges div.on{opacity:1;box-shadow:none;border-color:#ffcc4d;background:linear-gradient(160deg,rgba(255,204,77,.16),rgba(6,12,26,.8))}
+.badges b{font-family:"Chakra Petch";color:var(--mute)}
+.badges div.on b{background:var(--or);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,204,77,.6))}
 .badges div.neuf{animation:pop .7s cubic-bezier(.2,1.6,.4,1) 2}
 @keyframes pop{40%{transform:scale(1.18) rotate(-4deg)}}
-nav{background:light-dark(rgba(255,246,236,.92),rgba(11,31,37,.92));backdrop-filter:blur(10px)}
-nav button{transition:color .2s}
-nav button.on{color:var(--tom)}
-nav button.on svg{animation:saute .45s cubic-bezier(.2,1.6,.4,1)}
-nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--tom);margin-top:1px}
+.pes{border-bottom-color:var(--line)}
+nav{background:rgba(6,10,20,.92);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+nav button{color:var(--mute);transition:color .2s}
+nav button.on{color:var(--leaf);text-shadow:0 0 10px rgba(58,215,255,.8)}
+nav button.on svg{filter:drop-shadow(0 0 6px #3ad7ff);animation:saute .45s cubic-bezier(.2,1.6,.4,1)}
+nav button.on::after{content:"";width:14px;height:2px;background:var(--leaf);box-shadow:0 0 8px var(--leaf);margin-top:1px}
 @keyframes saute{40%{transform:translateY(-6px) scale(1.15)}}
-#maj{background:var(--grad)}
-#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:10;background:var(--green);color:#fff;border-radius:18px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .5s cubic-bezier(.2,1.4,.4,1);max-width:calc(100% - 32px);text-align:center}
+#maj{background:linear-gradient(100deg,#ff9f1c,#ffcc4d);color:#1a1000}#maj button{background:#060a14;color:#ffcc4d;border-radius:0}
+#toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-180%);z-index:10;background:rgba(6,12,26,.95);color:#cfe6ff;border:1px solid #3ad7ff;border-radius:0;padding:12px 20px;font-weight:600;box-shadow:0 0 24px rgba(58,215,255,.5),inset 0 0 18px rgba(58,215,255,.15);transition:transform .5s cubic-bezier(.2,1.4,.4,1);max-width:calc(100% - 32px);text-align:center;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 #toast.on{transform:translate(-50%,0)}
-#toast b{display:block;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-#fete p{font-weight:800;font-size:40px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:boum .8s cubic-bezier(.2,1.6,.4,1)}
+#toast small{display:block;font:700 11px "Chakra Petch";letter-spacing:2px;color:var(--leaf)}
+#toast b{display:block;font:700 24px "Chakra Petch";background:var(--or);-webkit-background-clip:text;background-clip:text;color:transparent}
+#fete::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(58,215,255,.45),transparent 60%);animation:flash 1.2s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+#fete i{width:3px;height:22px;border-radius:2px;box-shadow:0 0 8px currentColor}
+#fete p{font:700 38px "Chakra Petch";background:var(--or);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px rgba(255,204,77,.7));animation:boum .8s cubic-bezier(.2,1.6,.4,1)}
 @keyframes boum{from{transform:scale(.2)}}
 </style>
 
@@ -484,7 +516,7 @@ function renderPas(){
 
 /* ---------- Défis ---------- */
 const VOYAGE=[['Paris',0],['Reims',145],['Strasbourg',350],['Lyon',490],['Marseille',315],['Montpellier',170],['Toulouse',245],['Bordeaux',245],['Nantes',345],['Rennes',110],['Paris',350]];
-const TITRES=['Débutant','Marcheur','Promeneur','Randonneur','Explorateur','Baroudeur','Aventurier','Globe-trotteur','Légende'];
+const TITRES=['Novice','Apprenti','Aventurier','Guerrier','Chevalier','Champion','Maître','Héros','Légende','Mythe','Éveillé'];
 function defiDuJour(){
   const j=journee(),obj=S.profil.pas,t=o=>j.debut+j.span*o,now=Date.now(),cap=capteur();
   const n=pasDuJour().n??0,rec=Math.max(0,...Object.values(S.hist).slice(-7).map(x=>x[0]));
@@ -513,7 +545,8 @@ function stats(){
   let niv=0;while(xp>=250*(niv+1)*(niv+2)/2)niv++;
   const bas=250*niv*(niv+1)/2,haut=250*(niv+1)*(niv+2)/2;
   const km=total*S.profil.taille*.415/100000;
-  return{today,obj,total,serie,meill,maxJour,nbDefis,reussis,xp,niv,bas,haut,km};
+  const der=Object.keys(S.hist).filter(k=>k!==j.cle).sort().slice(-6).map(k=>S.hist[k][0]),moy=Math.round((der.reduce((a,b)=>a+b,0)+today)/(der.length+1));
+  return{today,obj,total,serie,meill,maxJour,nbDefis,reussis,xp,niv,bas,haut,km,moy};
 }
 const BADGES=[
   ['1er','Premier objectif',s=>s.reussis>=1],['3 j','3 jours de suite',s=>s.meill>=3],['7 j','Une semaine parfaite',s=>s.meill>=7],['30 j','Un mois sans lâcher',s=>s.meill>=30],
@@ -522,7 +555,7 @@ const BADGES=[
   ['D1','Premier défi relevé',s=>s.nbDefis>=1],['D10','10 défis relevés',s=>s.nbDefis>=10],['Reims','Première étape du voyage',s=>s.km>=145]
 ];
 function confettis(){
-  const c=$('#fete');c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#e4572e','#2f7a55','#ffd84a','#1f4d3a'][i%4]};animation-delay:${Math.random()*.6}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('')+`<p>Objectif atteint !</p>`;
+  const c=$('#fete');c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#3ad7ff','#ffcc4d','#9ff3ff','#1e7bff'][i%4]};color:${['#3ad7ff','#ffcc4d','#9ff3ff','#1e7bff'][i%4]};animation-delay:${Math.random()*.6}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('')+`<p>QUÊTE ACCOMPLIE !</p>`;
   c.classList.add('on');setTimeout(()=>c.classList.remove('on'),3500);
 }
 function renderDefis(){
@@ -531,8 +564,8 @@ function renderDefis(){
   if(s.today>=s.obj&&s.obj>0&&!S.fete[j.cle]){S.fete={[j.cle]:1};save();confettis()}
   const R=70,C=2*Math.PI*R,pc=Math.min(1,s.today/(s.obj||1));
   const vus=S.badgesVus||[],nouveaux=BADGES.filter(([c,,t])=>t(s)&&!vus.includes(c));
-  if(S.nivVu!=null&&s.niv>S.nivVu)toast('Niveau supérieur !',`Tu passes ${TITRES[Math.min(s.niv,TITRES.length-1)]}`);
-  else if(nouveaux.length&&S.badgesVus)toast('Badge débloqué !',nouveaux[0][1]);
+  if(S.nivVu!=null&&s.niv>S.nivVu)toast('NIVEAU SUPÉRIEUR !',`Niveau ${s.niv+1} · ${TITRES[Math.min(s.niv,TITRES.length-1)]} · Rang ${RANGS[Math.min(s.niv,RANGS.length-1)]}`);
+  else if(nouveaux.length&&S.badgesVus)toast('TITRE OBTENU !',nouveaux[0][1]);
   if(S.nivVu!==s.niv||nouveaux.length){S.nivVu=s.niv;setTimeout(()=>{S.badgesVus=BADGES.filter(([,,t])=>t(s)).map(b=>b[0]);save()},1600)}
   // voyage
   let km=s.km%VOYAGE.reduce((a,v)=>a+v[1],0),i=1;while(i<VOYAGE.length&&km>=VOYAGE[i][1]){km-=VOYAGE[i][1];i++}
@@ -541,27 +574,32 @@ function renderDefis(){
   const sept=[];for(let k=6;k>=0;k--){const d=new Date(j.debut);d.setDate(d.getDate()-k);const kk=cle(d.getTime()),h=k?S.hist[kk]:[s.today,s.obj];sept.push([d.toLocaleDateString('fr-FR',{weekday:'short'}),h?h[0]:0,h?h[1]:s.obj])}
   const mx=Math.max(...sept.map(x=>Math.max(x[1],x[2])),1);
   $("#defisbox").innerHTML=`
-<div class="card anneau ${pc>=1?'sommet':''}"><svg viewBox="0 0 160 160"><defs><linearGradient id="degrade"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffc23c"/></linearGradient></defs><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
+<div class="card anneau ${pc>=1?'sommet':''}"><svg viewBox="0 0 160 160"><defs><linearGradient id="degrade"><stop offset="0" stop-color="#1e7bff"/><stop offset="1" stop-color="#9ff3ff"/></linearGradient></defs><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
 <div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
-<div class="card"><span class="slot">Défi du jour · +100 XP</span><h3 style="font-size:19px;margin:4px 0 8px">${df.txt}</h3>
+<div class="card quete"><span class="slot">[ QUÊTE QUOTIDIENNE ] · récompense +100 EXP</span><h3 style="font-size:19px;margin:4px 0 8px">${df.txt}</h3>
 <div class="bar"><span>${df.fait?'Réussi':df.rate?'Raté':'En cours'}</span><i><em style="width:${Math.min(100,df.v/df.but*100)}%;${df.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(df.v,df.but))} / ${fr(df.but)}</span></div></div>
-<div class="card"><span class="slot">Niveau ${s.niv+1}</span><h3 style="font-size:22px;margin:2px 0 8px">${TITRES[Math.min(s.niv,TITRES.length-1)]}${s.niv>=TITRES.length?' '+(s.niv-TITRES.length+2):''}</h3>
-<div class="bar"><span>${fr(s.xp)} XP</span><i><em style="width:${(s.xp-s.bas)/(s.haut-s.bas)*100}%"></em></i><span>niv. ${s.niv+2} à ${fr(s.haut)}</span></div>
-<p class="small" style="margin-bottom:0">1 XP par 100 pas, 50 XP par objectif atteint, 100 XP par défi relevé.</p></div>
+<div class="card"><span class="slot">[ STATUT ]</span><h3 style="font-size:22px;margin:2px 0 4px">${TITRES[Math.min(s.niv,TITRES.length-1)]} · Rang ${RANGS[Math.min(s.niv,RANGS.length-1)]}</h3>
+<div class="statut"><div><span>Niveau</span><b>${s.niv+1}</b></div><div><span>Série</span><b>${s.serie} j</b></div><div><span>Endurance</span><b>${fr(s.moy)}</b></div><div><span>Record</span><b>${fr(s.maxJour)}</b></div><div><span>Quêtes</span><b>${s.nbDefis}</b></div><div><span>Distance</span><b>${fr(s.km,1)} km</b></div></div>
+<div class="bar"><span>EXP</span><i><em style="width:${(s.xp-s.bas)/(s.haut-s.bas)*100}%"></em></i><span>${fr(s.xp-s.bas)} / ${fr(s.haut-s.bas)}</span></div>
+<p class="small" style="margin-bottom:0">1 EXP par 100 pas, 50 EXP par objectif atteint, 100 EXP par quête accomplie. Endurance : moyenne de pas sur 7 jours.</p></div>
 <div class="card"><span class="slot">Tour de France à pied${tours?` · tour ${tours+1}`:''}</span><h3 style="font-size:19px;margin:4px 0 8px">${de} → ${vers}</h3>
 <div class="route"><i style="width:${km/etape*100}%"></i></div>
 <p class="small" style="margin-bottom:0">${fr(km,1)} km sur ${fr(etape)} · encore ${fr(etape-km,1)} km, soit environ ${fr(Math.ceil((etape-km)*100000/(S.profil.taille*.415)/1000)*1000)} pas. ${fr(s.km,1)} km parcourus en tout.</p></div>
 <div class="card"><span class="slot">Mes 7 derniers jours</span>${sept.map(([n,v,o])=>`<div class="bar"><span>${n}</span><i><em style="width:${v/mx*100}%;${v>=o?'':'background:var(--mute)'}"></em></i><span>${fr(v)}</span></div>`).join('')}</div>
 <div class="card"><span class="slot">Badges</span><div class="badges">${BADGES.map(([c,n,t])=>`<div class="${t(s)?'on':''} ${t(s)&&!vus.includes(c)?'neuf':''}"><b>${c}</b><span>${n}</span></div>`).join('')}</div></div>`;
 }
-const DEVISES=['Un cran plus haut qu’hier.','Le sommet se gagne pas à pas.','Ta seule limite, c’est hier.','Encore un pas, puis un autre.','Plus fort que ta flemme.','Chaque repas te rapproche du sommet.','Bats celui que tu étais hier.'];
+const DEVISES=['Chaque pas te fait monter de niveau.','Ta seule limite, c’est hier.','Le héros s’entraîne quand personne ne regarde.','Plus fort que ta flemme.','Un repas, une quête, un pas de plus.','Bats celui que tu étais hier.','L’éveil se mérite.'];
+const RANGS=['E','E','D','D','C','C','B','B','A','A','S'];
 function renderSommet(){
-  const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=Math.min(1,n/obj),j=journee();
+  const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=Math.min(1,n/obj),j=journee(),st=stats();
   $('#sous').textContent=DEVISES[[...j.cle].reduce((a,c)=>a+c.charCodeAt(0),0)%DEVISES.length];
-  $('#ascension').textContent=pc>=1?'Sommet atteint, bravo !':`Ascension du jour : ${Math.floor(pc*100)} %`;
-  try{const p=$('#sentier'),pt=p.getPointAtLength(p.getTotalLength()*pc);$('#grimpeur').setAttribute('transform',`translate(${pt.x} ${pt.y})`)}catch(e){}
+  $('#rang .lettre').textContent=RANGS[Math.min(st.niv,RANGS.length-1)];
+  $('#rang small').textContent=`Niveau ${st.niv+1} · ${fr(st.xp)} EXP`;
+  $('#rang b').textContent=TITRES[Math.min(st.niv,TITRES.length-1)];
+  $('#ascension').textContent=pc>=1?'Quête du jour accomplie !':`Énergie du jour : ${Math.floor(pc*100)} %`;
+  $('#energie i').style.width=pc*100+'%';
 }
-let tt;function toast(t,m){const el=$('#toast');el.innerHTML=`<b>${t}</b>${m}`;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
+let tt;function toast(t,m){const el=$('#toast');el.innerHTML=`<small>[ SYSTÈME ]</small><b>${t}</b>${m}`;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
 window.onPas=()=>{syncHist();renderSommet();renderPas();renderPlan();renderDefis()};
 
 const facteur=(r,cible)=>Math.min(2,Math.max(.5,cible/mac(r.ing).k));
@@ -623,7 +661,7 @@ function renderPlan(){
   el.innerHTML=`<div class="days">${JOURS.map((x,i)=>`<button data-act="jour" data-d="${i}" class="${i===d?'on':''}">${i===jr.jour?'Auj.':x}</button>`).join('')}</div>
 <div class="card tot">${bar('Calories',tot.k,b.kcal+adj,'kcal')}${bar('Protéines',tot.p,b.prot,'g')}${bar('Glucides',tot.g,b.glu,'g')}${bar('Lipides',tot.l,b.lip,'g')}</div>${cartes}
 <div class="row"><button class="btn alt" data-act="gen">Nouvelle semaine</button></div>`;
-  const dj=el.querySelector('.days'),on=dj&&dj.querySelector('.on');if(on)dj.scrollLeft=on.offsetLeft-dj.offsetLeft-60;
+  const dj=el.querySelector('.days'),on=dj&&dj.querySelector('.on');if(on)requestAnimationFrame(()=>{dj.scrollLeft=on.getBoundingClientRect().left-dj.getBoundingClientRect().left+dj.scrollLeft-dj.clientWidth/2+on.clientWidth/2});
 }
 
 function renderCourses(){
