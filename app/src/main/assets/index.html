@@ -770,6 +770,11 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 
 .sources{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}.sources span{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--mute)}.sources b{color:#fff}
 .maitrise{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,226,122,.12);border:1px solid rgba(255,226,122,.5);color:#ffe27a;font-size:14px}
+
+.nv{font-style:normal;font:700 italic 12px "Barlow Condensed";padding:1px 6px;margin-left:4px;border-radius:5px;background:rgba(255,255,255,.12);color:#ffd25a;vertical-align:middle}
+.puiss{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;margin:4px 0 6px;padding:8px 10px;border-radius:12px;background:rgba(255,210,90,.1);border:1px solid rgba(255,210,90,.35)}
+.puiss .ic-gi{width:30px;height:30px}.puiss b{font:800 italic 20px "Barlow Condensed";color:#ffd25a}.puiss small{display:block;font-size:11.5px;color:var(--mute)}
+.bonus-it{font-size:10.5px!important;color:#ffd25a!important;line-height:1.2}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -1607,7 +1612,10 @@ const ENIGMES=[ // [palier, question, [réponses], index de la bonne]
  [3,'Trois boîtes : Pommes, Oranges, Mélange. Toutes les étiquettes sont fausses. Combien de fruits faut-il tirer au minimum pour tout réétiqueter ?',['2','3','0','1'],3]
 ];
 const graine=t=>[...String(t)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,17);
-const atk=()=>{const a=ITEMS[(S.inv.eq||{}).arme];return 1+(a?(BONUS_RARETE[a.r]||0)*5:0)};
+const PUISSANCE={commun:.05,rare:.1,epique:.18,elementaire:.18,legendaire:.3,mythique:.5};
+const COEF_SLOT={arme:1,tenue:.4,aura:.4,cheveux:.4,yeux:.4,fond:.4};
+const puissanceItem=k=>{const it=ITEMS[k];return it&&COEF_SLOT[it.k]?PUISSANCE[it.r]*COEF_SLOT[it.k]:0};
+const atk=()=>{const eq=(S.inv&&S.inv.eq)||{};return 1+Object.keys(COEF_SLOT).reduce((a,c)=>a+puissanceItem(eq[c]),0)};
 const dureeTxt=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'};
 function ephInit(){S.eph=Object.assign({vaincus:{},base:{},enig:{},boss:{},stats:{monstres:0,boss:0,enigmes:0}},S.eph||{})}
 function degats(id,debut,fin){
@@ -1619,13 +1627,13 @@ function degats(id,debut,fin){
 function monstresDuJour(){
   const j=journee(),g=graine(j.cle),niv=stats().niv,dispo=MONSTRES.filter(m=>niv+1>=m[5]);
   const i0=g%dispo.length,i1=dispo.length>1?(i0+1+((g>>>7)%(dispo.length-1)))%dispo.length:i0;
-  return[0,1].map(i=>{const m=dispo[i?i1:i0];let debut=j.debut+j.span*([.06,.45][i]+((g>>>(i*3))%10)/100);if(S.test&&S.eph.forcer)debut=Math.min(debut,Date.now()-6e4);const fin=debut+5*36e5,id='mo:'+j.cle+':'+i;
-    const pv=Math.round(m[2]*(1+niv*.04)/50)*50,d=Math.min(pv,degats(id,debut,fin)),now=Date.now();
+  return[0,1].map(i=>{const m=dispo[i?i1:i0];let debut=j.debut+j.span*([.06,.45][i]+((g>>>(i*3))%10)/100);if(S.test&&S.eph.forcer)debut=Date.now()-6e4*(1+i);const fin=debut+5*36e5,id='mo:'+j.cle+':'+i;
+    const pv=Math.round(m[2]*(1+niv*.06+(niv/10)**2*.1)/50)*50,d=Math.min(pv,degats(id,debut,fin)),now=Date.now();
     return{id,m,debut,fin,pv,d,vaincu:!!S.eph.vaincus[id],etat:S.eph.vaincus[id]?'pris':d>=pv?'gagne':now<debut?'bientot':now>fin?'fui':'actif'}});
 }
 function bossActuel(){
   const j=journee(),jour=Math.floor((j.debut+36e5)/864e5),cyc=Math.floor(jour/3),pos=S.test&&S.eph.forcer?0:jour%3,debut=j.debut-pos*864e5,fin=debut+48*36e5,id='bo:'+cyc;
-  const b=BOSS[cyc%BOSS.length],niv=stats().niv,pv=Math.round(S.profil.pas*2.2*(1+niv*.02)/100)*100,st=S.eph.boss[id]=S.eph.boss[id]||{brk:[0,0],soin:0,essais:0};
+  const b=BOSS[cyc%BOSS.length],niv=stats().niv,pv=Math.round(S.profil.pas*2*(1+niv*.05)/100)*100,st=S.eph.boss[id]=S.eph.boss[id]||{brk:[0,0],soin:0,essais:0};
   let d=Math.max(0,degats(id,debut,fin)-st.soin),bouclier=-1;
   if(!st.brk[0]&&d>=pv/3){d=Math.round(pv/3);bouclier=0}else if(st.brk[0]&&!st.brk[1]&&d>=pv*2/3){d=Math.round(pv*2/3);bouclier=1}
   d=Math.min(pv,d);const now=Date.now();
@@ -1663,15 +1671,15 @@ function vaincre(id){
   renderDefis();renderSommet();renderHeros();
 }
 function renderEvenements(){
-  const M=monstresDuJour(),B=bossActuel(),E=enigmesDuJour(),R=(S.eph.enig[journee().cle]||{}),now=Date.now(),a=atk();
+  const M=monstresDuJour(),B=bossActuel(),E=enigmesDuJour(),R=(S.eph.enig[journee().cle]||{}),now=Date.now(),a=atk(),nivM=stats().niv+1;
   const barre=(d,pv,c)=>`<div class="pv"><i style="width:${(1-d/pv)*100}%;background:${c}"></i><span>${fr(pv-d)} / ${fr(pv)} PV</span></div>`;
-  const monstre=x=>`<div class="ev ev-m ${x.etat}"><div class="ev-ic">${ico('m_'+x.m[0])}</div><div><b>${x.m[1]}</b>${x.etat==='bientot'?`<span class="small">Apparaît vers ${new Date(x.debut).getHours()}h${String(new Date(x.debut).getMinutes()).padStart(2,'0')} · reste 5 h</span>`:x.etat==='fui'?`<span class="small">S’est enfui. Il sera vengé demain.</span>`:x.etat==='pris'?`<span class="small">Vaincu</span>`:`${barre(x.d,x.pv,'linear-gradient(90deg,#ff4d6d,#ff9f1c)')}<span class="small">${x.etat==='gagne'?'À terre !':'Fuit dans '+dureeTxt(x.fin-now)} · 1 pas = ${fr(a,2)} dégât${a>1?'s':''}</span>`}${x.etat==='gagne'?`<button class="btn reclame" data-act="vaincre" data-id="${x.id}">Achever le monstre</button>`:''}</div></div>`;
+  const monstre=x=>`<div class="ev ev-m ${x.etat}"><div class="ev-ic">${ico('m_'+x.m[0])}</div><div><b>${x.m[1]} <em class="nv">Niv. ${nivM}</em></b>${x.etat==='bientot'?`<span class="small">Apparaît vers ${new Date(x.debut).getHours()}h${String(new Date(x.debut).getMinutes()).padStart(2,'0')} · reste 5 h</span>`:x.etat==='fui'?`<span class="small">S’est enfui. Il sera vengé demain.</span>`:x.etat==='pris'?`<span class="small">Vaincu</span>`:`${barre(x.d,x.pv,'linear-gradient(90deg,#ff4d6d,#ff9f1c)')}<span class="small">${x.etat==='gagne'?'À terre !':'Fuit dans '+dureeTxt(x.fin-now)} · 1 pas = ${fr(a,2)} dégât${a>1?'s':''}</span>`}${x.etat==='gagne'?`<button class="btn reclame" data-act="vaincre" data-id="${x.id}">Achever le monstre</button>`:''}</div></div>`;
   const boss=B.repos?`<div class="ev ev-b repos"><div class="ev-ic">${ico('ev_boss')}</div><div><b>Le calme avant la tempête</b><span class="small">Prochain boss dans ${dureeTxt(B.prochain-now)}</span></div></div>`
-    :`<div class="ev ev-b ${B.etat}"><div class="ev-ic grand">${ico('b_'+B.b[0])}${B.bouclier>=0?`<span class="bouclier">${ico('ev_bouclier','#6fe3ff')}</span>`:''}</div><div><span class="ev-tag">BOSS · 48 H</span><b>${B.b[1]}</b>${B.etat==='pris'?'<span class="small">Vaincu ! Reviens au prochain cycle.</span>':B.etat==='fui'?'<span class="small">Le boss s’est retiré.</span>':`${barre(B.d,B.pv,'linear-gradient(90deg,#b46bff,#ff4d8d)')}<div class="phases"><span class="${B.st.brk[0]?'ok':''}">Bouclier 1 ${B.st.brk[0]?'brisé':'à 66 %'}</span><span class="${B.st.brk[1]?'ok':''}">Bouclier 2 ${B.st.brk[1]?'brisé':'à 33 %'}</span></div><span class="small">${B.bouclier>=0?'Bouclier levé : tes pas ne passent plus !':'Part dans '+dureeTxt(B.fin-now)}</span>`}
+    :`<div class="ev ev-b ${B.etat}"><div class="ev-ic grand">${ico('b_'+B.b[0])}${B.bouclier>=0?`<span class="bouclier">${ico('ev_bouclier','#6fe3ff')}</span>`:''}</div><div><span class="ev-tag">BOSS · 48 H</span><b>${B.b[1]} <em class="nv">Niv. ${nivM}</em></b>${B.etat==='pris'?'<span class="small">Vaincu ! Reviens au prochain cycle.</span>':B.etat==='fui'?'<span class="small">Le boss s’est retiré.</span>':`${barre(B.d,B.pv,'linear-gradient(90deg,#b46bff,#ff4d8d)')}<div class="phases"><span class="${B.st.brk[0]?'ok':''}">Bouclier 1 ${B.st.brk[0]?'brisé':'à 66 %'}</span><span class="${B.st.brk[1]?'ok':''}">Bouclier 2 ${B.st.brk[1]?'brisé':'à 33 %'}</span></div><span class="small">${B.bouclier>=0?'Bouclier levé : tes pas ne passent plus !':'Part dans '+dureeTxt(B.fin-now)}</span>`}
 ${B.bouclier>=0&&B.etat==='actif'?`<button class="btn reclame" data-act="bouclier">Briser le bouclier (énigme)</button>`:''}${B.etat==='gagne'?`<button class="btn reclame" data-act="vaincre" data-id="${B.id}">Porter le coup final</button>`:''}</div></div>`;
   let ouvert=true;
   const enig=`<div class="ev ev-e"><div class="ev-ic">${ico('ev_enigme')}</div><div><b>Énigmes du jour</b><div class="echelle">${E.map((e,t)=>{const r=R[t],acc=ouvert&&!r;const h=`<button class="palier-e ${r||''} ${acc?'dispo':''}" ${acc?`data-act="enigme" data-t="${t}"`:'disabled'}><em>${PALIERS_E[t]}</em><span>${r==='ok'?'Résolue':r==='ko'?'Ratée':acc?'Jouer':'Verrouillée'}</span></button>`;if(r!=='ok')ouvert=false;return h}).join('')}</div><span class="small">Récompenses : 60, 120, 240 puis 480 EXP (+ coffre rare au palier Légendaire).</span></div></div>`;
-  return`<div class="card evenements"><span class="slot">Événements éphémères</span>${boss}${M.map(monstre).join('')}${enig}</div>`;
+  return`<div class="card evenements"><span class="slot">Événements éphémères</span><div class="puiss">${ico('ev_combat','#ffd25a')}<span>Puissance d’attaque <b>×${fr(a,2)}</b><small>1 pas = ${fr(a,2)} dégât${a>1?'s':''} · améliore-la en équipant des objets rares</small></span></div>${boss}${M.map(monstre).join('')}${enig}</div>`;
 }
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
 const PORTRAITS=['rang-r','rang-e','rang-d','rang-c','rang-b','rang-a','rang-s']; // Recrue, E, D, C, B, A, S
@@ -1922,10 +1930,11 @@ function renderHeros(){
     grille='';
     const base=`<button class="objet ${!eq[cat]?'porte':''}" data-act="equip" data-k="" data-cat="${cat}"><div class="icone"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="none" stroke="#8ea6c6" stroke-width="2" stroke-dasharray="3 3"/></svg></div><b>Par défaut</b><span>${!eq[cat]?'Équipé':'Équiper'}</span></button>`;
     if(cat==='fond')grille+=`<label class="objet ${eq.fond==='perso'?'porte':''}" style="--rare:#ffffff"><div class="icone">${S.fondPerso?`<span class="fond-ap" style="background:url(${S.fondPerso}) center/cover"></span>`:'<span class="fond-ap plus">+</span>'}</div><b>Ma photo</b><span>${S.fondPerso?(eq.fond==='perso'?'Équipé':'Changer'):'Choisir une image'}</span><input type="file" accept="image/*" id="photofond" hidden></label>${S.fondPerso&&eq.fond!=='perso'?`<button class="objet" data-act="fondperso"><div class="icone"><span class="fond-ap" style="background:url(${S.fondPerso}) center/cover"></span></div><b>Ma photo</b><span>Équiper</span></button>`:''}`;
-    grille=base+grille+Object.keys(ITEMS).filter(k=>ITEMS[k].k===cat).map(k=>{const it=ITEMS[k],R=RARETES[it.r],a=S.inv.own.includes(k),prix=Math.round(R[2]*(1-.1*rg('c_marchand')));
-      return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'||it.r==='elementaire'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]} · +${Math.round((BONUS_RARETE[it.r]||0)*100)} % EXP</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':it.r==='elementaire'?'Niveau '+it.lv:`${prix} ◆`}</span></button>`}).join('');
+    const ORD=['commun','rare','epique','elementaire','legendaire','mythique'];
+    grille=base+grille+Object.keys(ITEMS).filter(k=>ITEMS[k].k===cat).sort((x,y)=>ORD.indexOf(ITEMS[x].r)-ORD.indexOf(ITEMS[y].r)||(ITEMS[x].lv||0)-(ITEMS[y].lv||0)).map(k=>{const it=ITEMS[k],R=RARETES[it.r],a=S.inv.own.includes(k),prix=Math.round(R[2]*(1-.1*rg('c_marchand')));
+      return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'||it.r==='elementaire'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]}</span><span class="bonus-it">+${Math.round((BONUS_RARETE[it.r]||0)*100)} % EXP · +${Math.round(puissanceItem(k)*100)} % dégâts</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':it.r==='elementaire'?'Niveau '+it.lv:`${prix} ◆`}</span></button>`}).join('');
   }
-  el.innerHTML=sw+`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">PERSONNAGE</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 10px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p>
+  el.innerHTML=sw+`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">PERSONNAGE</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 4px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p><p class="small" style="margin:0 0 10px">Puissance <b style="color:#ffd25a">×${fr(atk(),2)}</b> · EXP d’équipement <b style="color:#5ec8ff">+${Math.round(bonusEquip()*100)} %</b></p>
 <div class="cristaux"><svg viewBox="0 0 40 40"><path d="M20,4 L32,16 L20,36 L8,16Z" fill="#3ad7ff"/><path d="M20,4 L26,16 L20,36Z" fill="#9ff3ff"/></svg><b>${fr(S.inv.cristaux)}</b> cristaux</div>${(S.inv.elixirs.mineur||S.inv.elixirs.majeur)?`<div class="cristaux" style="margin-top:6px">Élixirs : ${S.inv.elixirs.mineur} mineur · ${S.inv.elixirs.majeur} majeur</div>`:''}</div></div>
 <div class="card"><span class="slot">COFFRES</span><div class="coffres">${['commun','rare','epique','legendaire'].map(t=>`<button class="cf" style="--rare:${RARETES[t][1]}" data-act="coffre" data-t="${t}" ${C[t]>0?'':'disabled'}>${ico('cf_ferme',RARETES[t][1])}<b>${C[t]||0}</b><span>${RARETES[t][0]}</span></button>`).join('')}</div>
 <p class="small" style="margin:8px 0 0">Journée parfaite → coffre commun. Quête de la semaine → coffre épique. Tous les 5 niveaux → coffre rare, tous les 10 → épique, nouveau rang → légendaire. Les objets mythiques ne s'obtiennent que par les exploits. Un doublon se transforme en cristaux.</p></div>
