@@ -670,6 +670,59 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 .branches button.verrou{opacity:.55;border-style:dashed}
 .verrou-t{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;border-color:rgba(255,226,122,.5)}
 .verrou-t .t-ic{width:48px!important;height:48px!important}.verrou-t .t-ic .ic-gi{width:30px;height:30px}
+#coffre{background:radial-gradient(circle at 50% 45%,rgba(30,16,70,.92),rgba(4,2,14,.97));overflow:hidden}
+.cs{position:relative;width:min(340px,100%);height:min(560px,88vh);display:grid;place-items:center;text-align:center}
+.cs-rayons{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--cc) 35%,transparent) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);opacity:.25;animation:tourne 20s linear infinite;transition:opacity .4s}
+#coffre.c1 .cs-rayons{opacity:.4}#coffre.c2 .cs-rayons{opacity:.6;animation-duration:8s}
+#coffre.ouvert .cs-rayons{opacity:1;animation-duration:5s;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rare) 45%,transparent) 0 7deg,transparent 7deg 18deg)}
+.cs-coffre{position:absolute;top:24%;left:50%;width:170px;height:170px;margin-left:-85px;cursor:pointer;animation:flotteCoffre 2s ease-in-out infinite;filter:drop-shadow(0 0 18px var(--cc))}
+.cs-coffre .ic-gi{width:100%;height:100%}
+@keyframes flotteCoffre{50%{transform:translateY(-10px)}}
+.cs-coffre.coup{animation:coup .35s cubic-bezier(.3,2,.5,1)}
+@keyframes coup{0%{transform:scale(1)}20%{transform:scale(1.18,.86) rotate(-6deg)}45%{transform:scale(.92,1.1) rotate(6deg)}70%{transform:scale(1.05) rotate(-3deg)}100%{transform:none}}
+.cs-fente{position:absolute;left:20%;right:20%;top:44%;height:6px;border-radius:3px;background:#fff;box-shadow:0 0 14px 4px var(--cc);opacity:0;transition:all .3s}
+#coffre.c1 .cs-fente{opacity:.6}#coffre.c2 .cs-fente{opacity:1;box-shadow:0 0 30px 12px var(--cc);left:12%;right:12%}
+#coffre.c2 .cs-coffre{filter:drop-shadow(0 0 34px var(--cc)) brightness(1.3)}
+.cs-sol{position:absolute;left:10%;right:10%;bottom:-18px;height:18px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cc) 70%,transparent),transparent)}
+.cs-aide{position:absolute;bottom:22%;margin:0;font:700 italic 16px "Barlow Condensed";letter-spacing:2px;text-transform:uppercase;color:#fff;animation:clignote 1.2s ease-in-out infinite}
+@keyframes clignote{50%{opacity:.4}}
+.cs-jauge{position:absolute;bottom:17%;display:flex;gap:8px}.cs-jauge i{width:28px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+#coffre.c1 .cs-jauge i:nth-child(1),#coffre.c2 .cs-jauge i:nth-child(-n+2),#coffre.c3 .cs-jauge i{background:var(--cc);box-shadow:0 0 8px var(--cc)}
+.cs-faisceau{position:absolute;left:50%;bottom:30%;width:120px;height:0;margin-left:-60px;background:linear-gradient(0deg,color-mix(in srgb,var(--rare) 80%,transparent),transparent);filter:blur(6px);opacity:0}
+#coffre.ouvert .cs-faisceau{animation:faisceau 1s ease-out forwards}
+@keyframes faisceau{0%{height:0;opacity:1}40%{height:110vh;opacity:1}100%{height:110vh;opacity:.25}}
+#coffre.ouvert .cs-coffre{animation:eclate .45s ease-in forwards;pointer-events:none}
+@keyframes eclate{0%{transform:scale(1)}40%{transform:scale(1.3);filter:brightness(4) drop-shadow(0 0 60px #fff)}100%{transform:scale(1.6);opacity:0}}
+#coffre.ouvert .cs-aide,#coffre.ouvert .cs-jauge{display:none}
+.cs-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#coffre.ouvert .cs-flash{animation:flash2 .6s ease-out}
+.cs-carte{position:absolute;top:16%;left:50%;width:220px;height:300px;margin-left:-110px;perspective:900px;opacity:0;pointer-events:none}
+#coffre.ouvert .cs-carte{animation:carteIn .5s .35s cubic-bezier(.2,1.4,.4,1) forwards;pointer-events:auto}
+@keyframes carteIn{from{opacity:0;transform:translateY(60px) scale(.5)}to{opacity:1;transform:none}}
+.cs-dos,.cs-face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px}
+.cs-dos{background:repeating-linear-gradient(45deg,#2a1f55 0 10px,#22184a 10px 20px);border:3px solid var(--rare);box-shadow:0 0 30px var(--rare)}
+.cs-dos span{font:800 italic 90px "Barlow Condensed";color:var(--rare);text-shadow:0 0 20px var(--rare)}
+.cs-face{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rare) 35%,#140c30),#140c30 70%);border:3px solid var(--rare);box-shadow:0 0 40px var(--rare),inset 0 0 30px color-mix(in srgb,var(--rare) 30%,transparent);transform:rotateY(180deg)}
+#coffre.ouvert .cs-dos{animation:retourneDos .7s 1.1s ease-in-out forwards}
+#coffre.ouvert .cs-face{animation:retourneFace .7s 1.1s ease-in-out forwards}
+@keyframes retourneDos{to{transform:rotateY(-180deg)}}@keyframes retourneFace{to{transform:rotateY(0)}}
+.cs-face .rarete{font:800 italic 15px "Barlow Condensed";letter-spacing:3px;text-transform:uppercase;color:var(--rare);text-shadow:0 0 12px var(--rare)}
+.cs-face .icone{width:110px;height:110px}.cs-face .icone svg,.cs-face .icone .fond-ap{width:100%;height:100%}
+.cs-face b{font:800 italic 26px/1.05 "Barlow Condensed";color:#fff;text-transform:uppercase}
+#coffre.epic .cs-face{animation:retourneFace .7s 1.1s ease-in-out forwards,pulseCarte 1.2s 1.9s ease-in-out infinite}
+@keyframes pulseCarte{50%{box-shadow:0 0 70px var(--rare),inset 0 0 40px color-mix(in srgb,var(--rare) 45%,transparent)}}
+.cs-btn{position:absolute;bottom:6%;left:0;right:0;justify-content:center;opacity:0;pointer-events:none}
+#coffre.ouvert .cs-btn{animation:monteTxt .4s 1.8s forwards;pointer-events:auto}
+@keyframes monteTxt{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* objectif atteint */
+#fete{z-index:55;display:none;place-items:center;pointer-events:auto;background:radial-gradient(circle at 50% 45%,rgba(255,210,90,.25),transparent 60%),rgba(8,4,24,.8);backdrop-filter:blur(6px)}
+#fete .fete-boite p{position:static;font:700 italic 18px "Barlow Condensed";letter-spacing:1px;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#ffd25a;filter:none;animation:none;text-shadow:none}
+#fete.on{display:grid;animation:clIn .3s}
+.fete-boite{text-align:center;animation:clZoom .6s cubic-bezier(.2,1.5,.4,1)}
+.fete-boite .cl-ruban{font-size:18px}
+.fete-boite h2{margin:10px 0 0;font:800 italic 54px/1 "Barlow Condensed";color:#fff;text-shadow:0 0 30px rgba(255,210,90,.8),0 4px 0 #b8741a;animation:pulseTitre .8s .6s ease-in-out 2}
+.fete-boite p{margin:8px 0 0;font:700 italic 18px "Barlow Condensed";letter-spacing:1px;color:#ffd25a}
+@keyframes pulseTitre{50%{transform:scale(1.08)}}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -966,8 +1019,13 @@ const BADGES=[
   ['D1','Premier défi relevé',s=>s.nbDefis>=1],['D10','10 défis relevés',s=>s.nbDefis>=10],['Reims','Première étape du voyage',s=>s.km>=145]
 ];
 function confettis(){
-  const c=$('#fete');c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#3ad7ff','#ffcc4d','#9ff3ff','#1e7bff'][i%4]};color:${['#3ad7ff','#ffcc4d','#9ff3ff','#1e7bff'][i%4]};animation-delay:${Math.random()*.6}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('')+`<p>QUÊTE ACCOMPLIE !</p>`;
-  c.classList.add('on');setTimeout(()=>c.classList.remove('on'),3500);
+  const c=$('#fete'),n=pasDuJour().n??0;
+  c.innerHTML=`<div class="fete-boite"><span class="cl-ruban">QUÊTE PRINCIPALE</span><h2>OBJECTIF<br>ATTEINT !</h2><p>${fr(n)} pas · continue pour la Surcharge</p></div>`;
+  c.classList.add('on');c.onclick=()=>c.classList.remove('on');
+  const fin=Date.now()+1800;
+  (function cadre(){tirConf({particleCount:4,angle:60,spread:55,origin:{x:0,y:.7},colors:['#ffd25a','#5ec8ff','#ffffff']});tirConf({particleCount:4,angle:120,spread:55,origin:{x:1,y:.7},colors:['#ffd25a','#5ec8ff','#ffffff']});if(Date.now()<fin)requestAnimationFrame(cadre)})();
+  setTimeout(()=>tirConf({particleCount:120,spread:100,startVelocity:42,origin:{y:.45},colors:['#ffd25a','#ffb02e','#fff3c4'],shapes:['star','circle']}),500);
+  setTimeout(()=>c.classList.remove('on'),3600);
 }
 function renderDefis(){
   const s=stats(),j=journee(),Q=quetes(),W=semaine();
@@ -1559,16 +1617,37 @@ function donner(k){ // ajoute un objet, ou des cristaux si déjà possédé
   if(!k||S.inv.own.includes(k)){const c=k?Math.round(RARETES[ITEMS[k].r][2]/3):40;S.inv.cristaux+=c;return{cristaux:c}}
   S.inv.own.push(k);return{item:k};
 }
+let coffreRes=null;
+const tirConf=o=>window.confetti&&window.confetti(Object.assign({zIndex:60,disableForReducedMotion:true},o));
 function ouvrirCoffre(tier){
   if(!(S.inv.coffres[tier]>0))return;
   S.inv.coffres[tier]--;const res=donner(tirer(tier));save();
-  const el=$('#coffre'),it=res.item&&ITEMS[res.item],R=it?RARETES[it.r]:RARETES[tier];
-  el.style.setProperty('--rare',R[1]);
-  el.innerHTML=`<div class="coffre-scene"><div class="caisse" style="color:${RARETES[tier][1]}">${ico('cf_ferme',RARETES[tier][1])}${ico('cf_ouvert',RARETES[tier][1])}</div>
-<div class="butin"><span class="rarete">${it?R[0]:'Doublon'}</span><div class="icone">${it?iconeItem(res.item):`<svg viewBox="0 0 40 40"><path d="M20,4 L32,16 L20,36 L8,16Z" fill="#3ad7ff"/></svg>`}</div><b>${it?esc(it.n):'+'+res.cristaux+' cristaux'}</b><span class="small">${it?CATS.find(c=>c[0]===it.k)[1].replace(/s$/,''):'Objet déjà possédé, converti'}</span>
-<div class="row" style="justify-content:center;margin-top:14px">${it?`<button class="btn" data-act="equip" data-k="${res.item}" data-ferme="1">Équiper</button>`:''}<button class="btn alt" data-act="fermecoffre">Fermer</button></div></div></div>`;
-  el.classList.remove('ouvert');el.classList.add('on');void el.offsetWidth;setTimeout(()=>el.classList.add('ouvert'),1300);
+  const el=$('#coffre'),it=res.item&&ITEMS[res.item],R=it?RARETES[it.r]:RARETES[tier],cc=RARETES[tier][1];
+  coffreRes={tier,it,R,res};
+  el.style.setProperty('--rare',R[1]);el.style.setProperty('--cc',cc);
+  el.className='on';el.dataset.coups='0';
+  el.innerHTML=`<div class="cs"><div class="cs-rayons"></div><div class="cs-faisceau"></div>
+<div class="cs-coffre" data-act="frappe">${ico('cf_ferme',cc)}<i class="cs-fente"></i><i class="cs-sol"></i></div>
+<p class="cs-aide">Touche le coffre pour l'ouvrir</p><div class="cs-jauge"><i></i><i></i><i></i></div>
+<div class="cs-carte"><div class="cs-dos"><span>?</span></div><div class="cs-face"><span class="rarete">${it?R[0]:'Doublon'}</span><div class="icone">${it?iconeItem(res.item):ico('s_collec','#6fe3ff')}</div><b>${it?esc(it.n):'+'+res.cristaux+' cristaux'}</b><span class="small">${it?(CATS.find(c=>c[0]===it.k)||['',''])[1].replace(/s$/,''):'Objet déjà possédé, converti'}</span></div></div>
+<div class="row cs-btn">${it?`<button class="btn" data-act="equip" data-k="${res.item}" data-ferme="1">Équiper</button>`:''}<button class="btn alt" data-act="fermecoffre">Fermer</button></div></div><div class="cs-flash"></div>`;
   renderHeros();renderSommet();
+}
+function frapperCoffre(){
+  const el=$('#coffre');if(!el.classList.contains('on')||el.classList.contains('ouvert'))return;
+  const n=(+el.dataset.coups||0)+1;el.dataset.coups=n;
+  const co=el.querySelector('.cs-coffre');co.classList.remove('coup');void co.offsetWidth;co.classList.add('coup');
+  el.classList.add('c'+n);
+  tirConf({particleCount:12*n,spread:50+n*20,startVelocity:14+n*6,origin:{y:.5},colors:[getComputedStyle(el).getPropertyValue('--cc').trim()||'#fff','#ffffff'],scalar:.7});
+  if(n>=3)setTimeout(eclaterCoffre,260);
+}
+function eclaterCoffre(){
+  const el=$('#coffre'),{R,it}=coffreRes||{};el.classList.add('ouvert');
+  const col=R?R[1]:'#ffffff',rang=it?it.r:'commun',fort={commun:1,rare:1.5,epique:2.2,elementaire:2.2,legendaire:3,mythique:3.5}[rang]||1;
+  tirConf({particleCount:Math.round(90*fort),spread:120,startVelocity:45,origin:{y:.48},colors:[col,'#ffffff','#ffd25a']});
+  if(fort>=2)setTimeout(()=>{tirConf({particleCount:70,angle:60,spread:55,origin:{x:0,y:.85},colors:[col,'#fff']});tirConf({particleCount:70,angle:120,spread:55,origin:{x:1,y:.85},colors:[col,'#fff']})},350);
+  if(fort>=3){let k=0;const f=setInterval(()=>{tirConf({particleCount:50,spread:360,startVelocity:26,ticks:70,origin:{x:.15+Math.random()*.7,y:.15+Math.random()*.3},colors:[col,'#fff','#ffd25a'],shapes:['star']});if(++k>=5)clearInterval(f)},380)}
+  if(rang==='legendaire'||rang==='mythique')el.classList.add('epic');
 }
 /* ---------- Quêtes du jour et de la semaine ---------- */
 function quetes(){
@@ -1791,9 +1870,10 @@ document.addEventListener('click',e=>{
   else if(act==='surch')reclamerSurcharge(a.dataset.c);
   else if(act==='boire')boire(a.dataset.t);
   else if(act==='coffre')ouvrirCoffre(a.dataset.t);
-  else if(act==='fermecoffre')$('#coffre').classList.remove('on','ouvert');
+  else if(act==='frappe')frapperCoffre();
+  else if(act==='fermecoffre')$('#coffre').className='';
   else if(act==='cat'){S.catHeros=a.dataset.k;save();renderHeros()}
-  else if(act==='equip'){const k=a.dataset.k;if(!k)delete S.inv.eq[a.dataset.cat];else if(k.startsWith('t_'))S.inv.eq.titre=k;else S.inv.eq[ITEMS[k].k]=k;save();if(a.dataset.ferme)$('#coffre').classList.remove('on','ouvert');renderHeros();renderSommet();renderDefis()}
+  else if(act==='equip'){const k=a.dataset.k;if(!k)delete S.inv.eq[a.dataset.cat];else if(k.startsWith('t_'))S.inv.eq.titre=k;else S.inv.eq[ITEMS[k].k]=k;save();if(a.dataset.ferme)$('#coffre').className='';renderHeros();renderSommet();renderDefis()}
   else if(act==='achat'){const k=a.dataset.k,p=Math.round(RARETES[ITEMS[k].r][2]*(1-.1*rg('c_marchand')));if(S.inv.cristaux<p){toast('CRISTAUX INSUFFISANTS',`Il te faut ${p} ◆ (tu en as ${S.inv.cristaux})`);return}
     if(a.dataset.ok!=='1'){a.dataset.ok='1';a.querySelector('span:last-child').textContent='Confirmer ?';setTimeout(()=>{if(a.isConnected){a.dataset.ok='';renderHeros()}},3000);return}
     S.inv.cristaux-=p;S.inv.own.push(k);S.inv.eq[ITEMS[k].k]=k;save();toast('OBJET ACQUIS !',ITEMS[k].n);renderHeros();renderSommet()}
