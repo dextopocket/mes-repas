@@ -596,6 +596,10 @@ body.mode-test::before{content:"MODE TEST";position:fixed;top:env(safe-area-inse
 .proche .med{width:56px;height:56px}.proche b{display:block}.proche .bar{grid-template-columns:minmax(0,1fr) auto;margin:4px 0 2px}
 .collec{grid-template-columns:repeat(4,minmax(0,1fr))}
 .bd .med{width:58px;height:58px}.bd b{font-size:12px}
+
+#cible span{overflow:hidden;padding:6px 4px}
+#cible b{white-space:nowrap;font-size:clamp(15px,5vw,20px)}
+#cible b i{font-style:inherit;font-size:.62em;margin-left:2px;opacity:.85}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -1523,7 +1527,7 @@ function changer(d,s){
 
 function renderEntete(){
   const b=besoins();
-  $('#cible').innerHTML=[['Objectif',fr(b.kcal)+' kcal'],['Protéines',fr(b.prot)+' g'],['Glucides',fr(b.glu)+' g'],['Lipides',fr(b.lip)+' g']].map(([a,v])=>`<span>${a}<b>${v}</b></span>`).join('');
+  $('#cible').innerHTML=[['Objectif',fr(b.kcal),'kcal'],['Protéines',fr(b.prot),'g'],['Glucides',fr(b.glu),'g'],['Lipides',fr(b.lip),'g']].map(([a,v,u])=>`<span>${a}<b>${v}<i>${u}</i></b></span>`).join('');
 }
 function renderProfil(){
   const p=S.profil;for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','sport','vise','date','nomAv'])$('#'+k).value=k==='vise'&&!p[k]?'':p[k]??'';
