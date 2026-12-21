@@ -57,11 +57,13 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
     <div><svg viewBox="0 0 24 24"><path d="M7 21c-1.7 0-3-1.3-3-3 0-2 2-3 2-6 0-2 1-4 3-4s2.6 2.2 2 4c-.8 2.4-1 4 0 6 .9 1.6-.3 3-2 3zM15 13c-1.5 0-2.5-1.1-2.5-2.6 0-1.7 1.6-2.4 1.6-5 0-1.7.9-3.4 2.6-3.4s2.2 1.9 1.7 3.4c-.7 2-.9 3.4 0 5.1.8 1.4-.2 2.5-1.6 2.5z"/></svg><span><b id="hpas">0</b><small>pas aujourd'hui</small></span></div>
     <div><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span><b id="hmult">×1</b><small>bonus d'EXP</small></span></div>
   </div>
+  <div class="hd-milieu"><div class="slots" id="slotsG"></div>
   <div class="hd-avatar">
     <svg class="anneau-xp" viewBox="0 0 200 200"><defs><linearGradient id="gxp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff7a2a"/></linearGradient></defs><circle cx="100" cy="100" r="92" class="fond"/><circle id="ringxp" cx="100" cy="100" r="92" class="val" stroke-dasharray="578" stroke-dashoffset="578"/></svg>
     <div id="avhaut"></div>
     <span class="hd-badge"><b id="hdrang">E</b><small>RANG</small></span>
   </div>
+  <div class="slots" id="slotsD"></div></div>
   <div class="ruban-wrap">
     <svg class="laurier g" viewBox="0 0 40 60"><path d="M34,56 C14,48 6,30 12,6" fill="none" stroke="#fff" stroke-width="2"/><g fill="#fff"><ellipse cx="9" cy="14" rx="3" ry="7" transform="rotate(-20 9 14)"/><ellipse cx="8" cy="27" rx="3" ry="7" transform="rotate(-35 8 27)"/><ellipse cx="12" cy="40" rx="3" ry="7" transform="rotate(-55 12 40)"/><ellipse cx="22" cy="50" rx="3" ry="7" transform="rotate(-75 22 50)"/></g></svg>
     <div class="ruban"><span id="rangnom">RECRUE</span></div>
@@ -650,6 +652,18 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 .cl-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash2 .7s 1.6s ease-out}
 @keyframes flash2{0%{opacity:0}15%{opacity:1}to{opacity:0}}
 .evolution .cl-ruban,.evolution h3,.evolution .cl-sous{animation:monteTxt .5s 2.1s both}
+
+.hd-milieu{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);align-items:center;gap:6px;margin-top:4px}
+.hd-milieu .hd-avatar{margin:0}
+.slots{display:flex;flex-direction:column;gap:10px;align-items:center}
+.slot-eq{position:relative;width:52px;height:52px;padding:7px;border-radius:14px;background:rgba(14,8,40,.55);border:2px solid var(--rare);box-shadow:0 0 12px color-mix(in srgb,var(--rare) 45%,transparent);display:grid;place-items:center;transition:transform .15s}
+.slot-eq:active{transform:scale(.9)}
+.slot-eq .ic-gi{width:100%;height:100%}
+.slot-eq .fond-ap{width:100%;height:100%;border-radius:8px}
+.slot-eq small{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:0 5px;border-radius:6px;background:#1b1640;font:700 italic 10px/14px "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase;color:#e7e4ff;white-space:nowrap}
+.slot-eq:not(.plein){border-style:dashed;box-shadow:none}
+.slot-eq .vide{font:800 italic 24px "Barlow Condensed";color:rgba(255,255,255,.4)}
+@media(max-width:370px){.hd-milieu{grid-template-columns:minmax(0,1fr) 170px minmax(0,1fr)}.hd-milieu .hd-avatar{width:170px;height:170px}.hd-milieu #avhaut{left:12px!important;top:12px!important;width:146px!important;height:146px!important}.slot-eq{width:46px;height:46px}.hd-badge{width:56px;height:56px}}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -967,7 +981,7 @@ function renderDefis(){
   $("#defisbox").innerHTML=`
 <div class="card anneau ${pc>=1?'sommet':''}"><svg viewBox="0 0 160 160"><defs><linearGradient id="degrade"><stop offset="0" stop-color="#5a95ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient></defs><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
 <div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
-<div class="card quete"><span class="slot">QUÊTES DU JOUR</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
+<div class="card quete"><span class="slot">QUÊTES DU JOUR</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m">Équipement +${Math.round(bonusEquip()*100)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
 <p class="small" style="margin:6px 0 0">Chaque quête : +100 EXP et +20 ◆. Combo : +25 puis +50 EXP. Les 3 : journée parfaite, +150 EXP et un coffre.</p>
 ${Q.map(q=>`<div class="q ${q.pris?'prise':''} ${q.principale?'princ':''}"><p>${q.txt}</p><div class="bar"><span>${q.pris?'Réclamée':q.fait?'Accomplie':q.rate?'Échouée':'En cours'}</span><i><em style="width:${Math.min(100,q.v/q.but*100)}%;${q.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(q.v,q.but))} / ${fr(q.but)}</span></div>${q.fait&&!q.pris?`<button class="btn reclame" data-act="reclamer" data-c="${q.c}">Réclamer la récompense</button>`:''}${rg('b_esquive')&&!q.principale&&!q.pris&&!q.fait&&!(S.relance||{})[j.cle]?`<button class="btn alt esq" data-act="esquive" data-id="${q.id}">Esquive : relancer cette quête</button>`:''}</div>`).join('')}</div>
 <div class="card surcharge"><span class="slot">SURCHARGE · dépasse ton objectif pour gagner plus</span>
@@ -1055,7 +1069,7 @@ function bonusPassif(s){ // les compétences débloquées le restent pour toujou
 }
 const ELIXIRS={mineur:['Élixir mineur',1.5,'#3ad7ff'],majeur:['Élixir majeur',2,'#ff4d8d']};
 function boostActif(){const b=S.boost;return b&&b.fin>Date.now()?b:null}
-function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s)+.05*rg('c_erud')+.1*rg('c_sagesse'))*(b?b.m:1)}
+function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s)+.05*rg('c_erud')+.1*rg('c_sagesse')+bonusEquip())*(b?b.m:1)}
 const fmtM=m=>'×'+String(Math.round(m*100)/100).replace('.',',');
 function boire(t){
   if(!(S.inv.elixirs&&S.inv.elixirs[t]>0))return;
@@ -1355,6 +1369,18 @@ function suivanteCeleb(){
     el._t=setTimeout(fermer,5200);
   }
 }
+
+/* ---------- Emplacements d'équipement autour du portrait ---------- */
+const BONUS_RARETE={commun:.01,rare:.02,epique:.03,legendaire:.05,mythique:.08,elementaire:.03};
+const SLOTS_G=[['arme','Arme'],['tenue','Tenue'],['aura','Aura']],SLOTS_D=[['cheveux','Cheveux'],['yeux','Yeux'],['fond','Fond']];
+function bonusEquip(){const eq=(S.inv&&S.inv.eq)||{};return['arme','tenue','aura','cheveux','yeux','fond'].reduce((a,c)=>{const it=ITEMS[eq[c]];return a+(it?BONUS_RARETE[it.r]||0:0)},0)}
+function renderSlots(){
+  const eq=(S.inv&&S.inv.eq)||{};
+  const slot=([c,n])=>{const k=eq[c],it=ITEMS[k],R=it?RARETES[it.r]:null;
+    const ic=c==='fond'&&k==='perso'&&S.fondPerso?`<span class="fond-ap" style="background:url(${S.fondPerso}) center/cover"></span>`:it?iconeItem(k):'<span class="vide">+</span>';
+    return`<button class="slot-eq ${it||k==='perso'?'plein':''}" style="--rare:${R?R[1]:'rgba(255,255,255,.35)'}" data-act="slot" data-k="${c}" aria-label="${n}${it?' : '+esc(it.n):''}">${ic}<small>${n}</small></button>`};
+  $('#slotsG').innerHTML=SLOTS_G.map(slot).join('');$('#slotsD').innerHTML=SLOTS_D.map(slot).join('');
+}
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
 const PORTRAITS=['rang-r','rang-e','rang-d','rang-c','rang-b','rang-a','rang-s']; // Recrue, E, D, C, B, A, S
 const CADRES=['#e6edf7','#d49a4a','#4fc3ff','#7dffc8','#ff7a2a','#ffe27a','#ff8af0'];
@@ -1374,7 +1400,7 @@ function portrait(st,id,cls,eq){
   if(!mini&&manque)o+=`<circle class="av-sigil" cx="60" cy="96" r="${6+st*2}" fill="${ac||'#6fe3ff'}" opacity=".35" filter="url(#${g}g)"/>`;
   if(devant)o+=`<g transform="translate(0,-14) scale(1,.78)">${devant}</g>`;
   o+=`</svg>`;
-  const arme=!mini&&ITEMS[e.arme]?`<span class="pt-arme">${iconeItem(e.arme)}</span>`:'';
+  const arme='';
   const rocs=elem&&!mini&&(A.t==='terre'||A.t==='primordiale')?`<svg class="pt-fx pt-rocs" viewBox="0 0 120 120" aria-hidden="true">${rocsSVG()}</svg>`:'';
   return`<div class="av portrait ${cls}" style="--cadre:${cadre}" role="img" aria-label="Avatar, forme ${FORMES[st][0]}"><img src="avatars/${img}.jpg" alt="" loading="lazy">${o}${rocs}${arme}</div>`;
 }
@@ -1579,7 +1605,7 @@ function renderHeros(){
     const base=`<button class="objet ${!eq[cat]?'porte':''}" data-act="equip" data-k="" data-cat="${cat}"><div class="icone"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="none" stroke="#8ea6c6" stroke-width="2" stroke-dasharray="3 3"/></svg></div><b>Par défaut</b><span>${!eq[cat]?'Équipé':'Équiper'}</span></button>`;
     if(cat==='fond')grille+=`<label class="objet ${eq.fond==='perso'?'porte':''}" style="--rare:#ffffff"><div class="icone">${S.fondPerso?`<span class="fond-ap" style="background:url(${S.fondPerso}) center/cover"></span>`:'<span class="fond-ap plus">+</span>'}</div><b>Ma photo</b><span>${S.fondPerso?(eq.fond==='perso'?'Équipé':'Changer'):'Choisir une image'}</span><input type="file" accept="image/*" id="photofond" hidden></label>${S.fondPerso&&eq.fond!=='perso'?`<button class="objet" data-act="fondperso"><div class="icone"><span class="fond-ap" style="background:url(${S.fondPerso}) center/cover"></span></div><b>Ma photo</b><span>Équiper</span></button>`:''}`;
     grille=base+grille+Object.keys(ITEMS).filter(k=>ITEMS[k].k===cat).map(k=>{const it=ITEMS[k],R=RARETES[it.r],a=S.inv.own.includes(k),prix=Math.round(R[2]*(1-.1*rg('c_marchand')));
-      return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'||it.r==='elementaire'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]}</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':it.r==='elementaire'?'Niveau '+it.lv:`${prix} ◆`}</span></button>`}).join('');
+      return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'||it.r==='elementaire'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]} · +${Math.round((BONUS_RARETE[it.r]||0)*100)} % EXP</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':it.r==='elementaire'?'Niveau '+it.lv:`${prix} ◆`}</span></button>`}).join('');
   }
   el.innerHTML=sw+`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">PERSONNAGE</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 10px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p>
 <div class="cristaux"><svg viewBox="0 0 40 40"><path d="M20,4 L32,16 L20,36 L8,16Z" fill="#3ad7ff"/><path d="M20,4 L26,16 L20,36Z" fill="#9ff3ff"/></svg><b>${fr(S.inv.cristaux)}</b> cristaux</div>${(S.inv.elixirs.mineur||S.inv.elixirs.majeur)?`<div class="cristaux" style="margin-top:6px">Élixirs : ${S.inv.elixirs.mineur} mineur · ${S.inv.elixirs.majeur} majeur</div>`:''}</div></div>
@@ -1591,7 +1617,7 @@ function renderHeros(){
 }
 const RANGS=['E','E','D','D','C','C','B','B','A','A','S'];
 function renderSommet(){
-  appliquerFond();
+  appliquerFond();renderSlots();
   const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=n/obj,j=journee(),st=stats(),sd=stadeDe(st.niv);
   $('#sous').textContent=DEVISES[[...j.cle].reduce((a,c)=>a+c.charCodeAt(0),0)%DEVISES.length];
   $('#hpas').textContent=fr(n);$('#hmult').textContent=fmtM(multTotal(st));
@@ -1731,6 +1757,7 @@ document.addEventListener('click',e=>{
   else if(act==='permpas')A.demander();
   else if(act==='test-on'){try{localStorage.setItem(CLE_AVANT,JSON.stringify(S))}catch(e){}S.test=true;save();renderTest();toast('MODE TEST','Ta progression est mise de côté')}
   else if(act==='t')actionTest(a.dataset.x);
+  else if(act==='slot'){S.vueHeros='equip';S.catHeros=a.dataset.k;save();onglet('heros');setTimeout(()=>{const o=document.querySelector('.onglets');if(o)o.scrollIntoView({behavior:'smooth',block:'start'})},120)}
   else if(act==='fondperso'){S.inv.eq.fond='perso';save();appliquerFond();renderHeros()}
   else if(act==='tab')onglet(a.dataset.t);
   else if(act==='reclamer')reclamer(a.dataset.c);
