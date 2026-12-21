@@ -168,6 +168,10 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
     <p class="small" id="version"></p>
     <p class="small">Crédits : icônes d'objets <a href="https://game-icons.net" style="color:var(--leaf)">game-icons.net</a> (Lorc, Delapouite et contributeurs), licence CC BY 3.0. Particules : canvas-confetti (licence ISC). Portraits créés pour Relife.</p>
   </div>
+  <div class="card danger"><h3 style="font-size:18px;margin-bottom:6px">Tout réinitialiser</h3>
+    <p class="small" style="margin:0 0 10px">Remet à zéro niveau, EXP, objets, cristaux, talents, badges, quêtes, historique et pesées. Tes pas du jour sont conservés.</p>
+    <div id="resetbox"><button class="btn alt" data-act="reset1">Tout réinitialiser</button></div>
+  </div>
 </section>
 
 <style>
@@ -785,6 +789,8 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 .bonus-col{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:rgba(255,210,90,.1);border:1px solid rgba(255,210,90,.35);font-size:14px}.bonus-col b{color:#ffd25a}
 .bd[role=button]{cursor:pointer}
 .bd.epingle .med{filter:drop-shadow(0 0 10px #ffd25a)}.bd.epingle::after{content:"Affiché";font:700 italic 10px "Barlow Condensed";color:#140c30;background:#ffd25a;padding:0 6px;border-radius:5px;margin-top:2px}
+
+.card.danger{border-color:rgba(255,77,109,.5)}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -967,7 +973,8 @@ const K='mesrepas.v1';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=Object.assign({ex:{},indispo:[],plan:null,coches:{},pesees:[],jour:0,tab:'profil',hist:{},defis:{},fete:{}},S||{});
-S.profil=Object.assign({sexe:'H',age:30,taille:178,poids:80,obj:'douce',lever:'14:00',coucher:'06:00',pas:8000,sport:0,vise:0,date:'',nomAv:''},S.profil||{});
+const PROFIL_DEFAUT={sexe:'H',age:30,taille:178,poids:80,obj:'douce',lever:'14:00',coucher:'06:00',pas:8000,sport:0,vise:0,date:'',nomAv:''};
+S.profil=Object.assign({},PROFIL_DEFAUT,S.profil||{});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const fr=(n,d=0)=>n.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1027,7 +1034,7 @@ function syncHist(){ // range les journées terminées dans l'historique
   const j=journee();
   for(let i=1;i<=14;i++){
     const d=new Date(j.debut);d.setDate(d.getDate()-i);const s=d.getTime(),k=cle(s);
-    if(S.hist[k])continue;
+    if(S.hist[k]||(S.resetDepuis&&s<S.resetDepuis))continue;
     const n=+A.pasEntre(String(s),String(s+864e5))||0;if(n>0)S.hist[k]=[n,S.profil.pas];
   }
   save();
@@ -1706,6 +1713,17 @@ function renderVitrine(){
   const{v,nb}=vitrine(),b=bonusBadges();
   el.innerHTML=`<button class="hd-vit" data-act="voircollec" aria-label="Voir mes badges">${v.map(x=>`<span class="hb">${medaille(x,true)}</span>`).join('')}${Array.from({length:5-v.length},()=>'<span class="hb vide"></span>').join('')}</button><span class="hd-vit-txt">${nb} badge${nb>1?'s':''} · <b>+${fr(b*100,1)} % EXP</b> · <b>+${fr(b*100,1)} % dégâts</b></span>`;
 }
+
+/* ---------- Réinitialisation complète ---------- */
+function toutReinitialiser(garderProfil){
+  const j=journee(),h=(S.hist||{})[j.cle],prof=S.profil,plan=S.plan,ouvert=S.testOuvert;
+  S={ex:garderProfil?S.ex:{},indispo:garderProfil?S.indispo:[],plan:garderProfil?plan:null,coches:{},pesees:[],jour:j.jour,tab:'semaine',hist:{},defis:{},fete:{},v7:1,testOuvert:ouvert,resetDepuis:j.debut};
+  S.profil=garderProfil?prof:Object.assign({},PROFIL_DEFAUT);
+  if(h)S.hist[j.cle]=h;
+  try{localStorage.removeItem(CLE_AVANT)}catch(e){}
+  initInv();ephInit();save();tout();onglet(garderProfil?'semaine':'profil');
+  toast('NOUVEAU DÉPART','Tout a été remis à zéro, tes pas du jour sont conservés');
+}
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
 const PORTRAITS=['rang-r','rang-e','rang-d','rang-c','rang-b','rang-a','rang-s']; // Recrue, E, D, C, B, A, S
 const CADRES=['#e6edf7','#d49a4a','#4fc3ff','#7dffc8','#ff7a2a','#ffe27a','#ff8af0'];
@@ -2109,6 +2127,9 @@ document.addEventListener('click',e=>{
   else if(act==='permpas')A.demander();
   else if(act==='test-on'){try{localStorage.setItem(CLE_AVANT,JSON.stringify(S))}catch(e){}S.test=true;save();renderTest();toast('MODE TEST','Ta progression est mise de côté')}
   else if(act==='t')actionTest(a.dataset.x);
+  else if(act==='reset1')$('#resetbox').innerHTML=`<p class="warn" style="margin-top:0">Es-tu sûr ? Ta progression sera définitivement effacée. Pense à « Copier mes données » avant si tu veux pouvoir revenir en arrière.</p><label class="chk"><input type="checkbox" id="garderprof" checked>Garder mon profil (âge, poids, horaires, objectifs) et ma semaine de repas</label><div class="row" style="margin-top:8px"><button class="btn" style="background:#ff4d6d;color:#fff;box-shadow:0 4px 0 #a3122b" data-act="reset2">Oui, tout effacer</button><button class="btn alt" data-act="reset0">Annuler</button></div>`;
+  else if(act==='reset0')$('#resetbox').innerHTML=`<button class="btn alt" data-act="reset1">Tout réinitialiser</button>`;
+  else if(act==='reset2')toutReinitialiser($('#garderprof').checked);
   else if(act==='epingler'){const id=a.dataset.id;let v=(S.vitrine||[]).filter(x=>(S.collec||{})[x]);if(v.includes(id))v=v.filter(x=>x!==id);else{if(v.length>=5){toast('VITRINE PLEINE','Retire d’abord un badge (5 maximum)');return}v.push(id)}S.vitrine=v;save();renderHeros();renderSommet()}
   else if(act==='codetest'){const ok=codeValide($('#codetest').value);if(ok){S.testOuvert=true;S.testEchecs=0;save();renderTest();toast('ACCÈS AUTORISÉ','Mode test déverrouillé sur ce téléphone')}else{S.testEchecs=(S.testEchecs||0)+1;if(S.testEchecs>=5)S.testAttente=Date.now()+6e4;save();const m=$('#codemsg');m.textContent=S.testEchecs>=5?'Trop d’essais : réessaie dans une minute.':'Mot de passe incorrect.';$('#codetest').value='';$('#codetest').classList.add('faux');setTimeout(()=>{const c=$('#codetest');if(c)c.classList.remove('faux')},400);if(S.testEchecs>=5)setTimeout(renderTest,6e4)}}
   else if(act==='testlock'){S.testOuvert=false;save();renderTest()}
