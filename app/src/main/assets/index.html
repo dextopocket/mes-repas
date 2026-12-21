@@ -764,6 +764,9 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 @keyframes slash{to{transform:rotate(var(--r,-35deg)) scaleX(1);opacity:0}}
 .cl-slash.s2{--r:35deg}
 .victoire h3,.victoire .cl-ruban,.victoire .cl-sous{animation:monteTxt .5s 1.1s both}
+
+#codetest{letter-spacing:4px;font-family:"Barlow Condensed";font-size:20px;text-align:center}
+#codetest.faux{animation:non .4s;border-color:#ff4d6d}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -1275,11 +1278,24 @@ ${b==='trans'&&!troisPleines()?`<div class="card verrou-t"><span class="t-ic" st
   }
   return h+`</div>`;
 }
+/* ---------- Verrou du mode test ---------- */
+function sha256(m){const K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  const b=new TextEncoder().encode(m),l=b.length,n=((l+9+63)>>6)<<6,d=new Uint8Array(n);d.set(b);d[l]=128;const v=new DataView(d.buffer);v.setUint32(n-4,l*8);
+  let H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];const w=new Uint32Array(64),r=(x,k)=>x>>>k|x<<(32-k);
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=v.getUint32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(r(a,7)^r(a,18)^a>>>3)+w[i-7]+(r(c,17)^r(c,19)^c>>>10)+w[i-16]}
+    let[a,bb,c,dd,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=h+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+w[i]|0,t2=(r(a,2)^r(a,13)^r(a,22))+(a&bb^a&c^bb&c)|0;h=g;g=f;f=e;e=dd+t1|0;dd=c;c=bb;bb=a;a=t1+t2|0}
+    H=H.map((x,i)=>x+[a,bb,c,dd,e,f,g,h][i]|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');}
+const VERROU_TEST=['012f3303fceb9aff','7ce5a9b386640c284a1dc50ed5c8d570399e92c281cdf7203221fd8bb5929fef'];
+const codeValide=c=>sha256(VERROU_TEST[0]+String(c||'').trim().toUpperCase())===VERROU_TEST[1];
 /* ---------- Mode test ---------- */
 const CLE_AVANT='relife.avantTest';
 function renderTest(){
   const el=$('#testbox');if(!el)return;
-  if(!S.test){el.innerHTML=`<p class="small" style="margin:0 0 10px">Pour vérifier que tout fonctionne : simule des pas, de l'EXP, des coffres, des jours passés et déclenche les animations. Ta vraie progression est mise de côté et revient quand tu quittes le mode test.</p><button class="btn" data-act="test-on">Activer le mode test</button>`;document.body.classList.remove('mode-test');return}
+  if(S.test&&!S.testOuvert)S.testOuvert=true; // déjà en mode test avant la mise à jour
+  if(!S.testOuvert){const att=(S.testEchecs||0)>=5&&Date.now()<(S.testAttente||0);
+    el.innerHTML=`<p class="small" style="margin:0 0 10px">Réservé au créateur de l'app. Entre le code pour accéder au mode test.</p><label>Code<input id="codetest" type="password" autocomplete="off" autocapitalize="characters" maxlength="16"></label><p class="small" id="codemsg" style="margin:0 0 8px;color:#ff8a9e">${att?'Trop d’essais : réessaie dans une minute.':''}</p><button class="btn" data-act="codetest" ${att?'disabled':''}>Déverrouiller</button>`;document.body.classList.remove('mode-test');return}
+  if(!S.test){el.innerHTML=`<p class="small" style="margin:0 0 10px">Pour vérifier que tout fonctionne : simule des pas, de l'EXP, des coffres, des jours passés et déclenche les animations. Ta vraie progression est mise de côté et revient quand tu quittes le mode test.</p><div class="row"><button class="btn" data-act="test-on">Activer le mode test</button><button class="btn alt" data-act="testlock">Verrouiller</button></div>`;document.body.classList.remove('mode-test');return}
   document.body.classList.add('mode-test');
   const s=stats(),B=(x,t,c='alt')=>`<button class="btn ${c}" data-act="t" data-x="${x}">${t}</button>`;
   el.innerHTML=`<p class="small" style="margin:0 0 8px">Mode test actif. Niveau ${s.niv+1}, rang ${rangDe(s.niv)}, ${fr(S.inv.cristaux)} cristaux.</p>
@@ -2040,6 +2056,8 @@ document.addEventListener('click',e=>{
   else if(act==='permpas')A.demander();
   else if(act==='test-on'){try{localStorage.setItem(CLE_AVANT,JSON.stringify(S))}catch(e){}S.test=true;save();renderTest();toast('MODE TEST','Ta progression est mise de côté')}
   else if(act==='t')actionTest(a.dataset.x);
+  else if(act==='codetest'){const ok=codeValide($('#codetest').value);if(ok){S.testOuvert=true;S.testEchecs=0;save();renderTest();toast('ACCÈS AUTORISÉ','Mode test déverrouillé sur ce téléphone')}else{S.testEchecs=(S.testEchecs||0)+1;if(S.testEchecs>=5)S.testAttente=Date.now()+6e4;save();const m=$('#codemsg');m.textContent=S.testEchecs>=5?'Trop d’essais : réessaie dans une minute.':'Code incorrect.';$('#codetest').value='';$('#codetest').classList.add('faux');setTimeout(()=>{const c=$('#codetest');if(c)c.classList.remove('faux')},400);if(S.testEchecs>=5)setTimeout(renderTest,6e4)}}
+  else if(act==='testlock'){S.testOuvert=false;save();renderTest()}
   else if(act==='vaincre')vaincre(a.dataset.id);
   else if(act==='enigme')ouvrirEnigme('jour',+a.dataset.t);
   else if(act==='bouclier')ouvrirEnigme('boss');
