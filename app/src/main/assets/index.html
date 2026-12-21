@@ -70,6 +70,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
     <svg class="laurier d" viewBox="0 0 40 60"><path d="M34,56 C14,48 6,30 12,6" fill="none" stroke="#fff" stroke-width="2"/><g fill="#fff"><ellipse cx="9" cy="14" rx="3" ry="7" transform="rotate(-20 9 14)"/><ellipse cx="8" cy="27" rx="3" ry="7" transform="rotate(-35 8 27)"/><ellipse cx="12" cy="40" rx="3" ry="7" transform="rotate(-55 12 40)"/><ellipse cx="22" cy="50" rx="3" ry="7" transform="rotate(-75 22 50)"/></g></svg>
   </div>
   <p class="hd-nom"><b id="hnom">Joueur</b> · <span id="titreH"></span></p>
+  <div class="hd-badges" id="hdbadges"></div>
   <p class="hd-xp" id="hxp"></p>
   <div class="stepper" id="stepper"></div>
   <p id="ascension"></p>
@@ -775,6 +776,15 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 .puiss{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;margin:4px 0 6px;padding:8px 10px;border-radius:12px;background:rgba(255,210,90,.1);border:1px solid rgba(255,210,90,.35)}
 .puiss .ic-gi{width:30px;height:30px}.puiss b{font:800 italic 20px "Barlow Condensed";color:#ffd25a}.puiss small{display:block;font-size:11.5px;color:var(--mute)}
 .bonus-it{font-size:10.5px!important;color:#ffd25a!important;line-height:1.2}
+
+.hd-badges{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 4px}
+.hd-vit{display:flex;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(14,8,40,.45);border:1px solid rgba(255,255,255,.15)}
+.hd-vit .hb{width:36px;height:36px;display:block}.hd-vit .hb .med{width:100%;height:100%}
+.hd-vit .hb.vide{border-radius:50%;border:1.5px dashed rgba(255,255,255,.25)}
+.hd-vit-txt{font:700 italic 12px "Barlow Condensed";letter-spacing:.5px;color:var(--mute)}.hd-vit-txt b{color:#ffd25a}
+.bonus-col{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:rgba(255,210,90,.1);border:1px solid rgba(255,210,90,.35);font-size:14px}.bonus-col b{color:#ffd25a}
+.bd[role=button]{cursor:pointer}
+.bd.epingle .med{filter:drop-shadow(0 0 10px #ffd25a)}.bd.epingle::after{content:"Affiché";font:700 italic 10px "Barlow Condensed";color:#140c30;background:#ffd25a;padding:0 6px;border-radius:5px;margin-top:2px}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -1098,7 +1108,7 @@ function renderDefis(){
 <div class="card anneau ${pc>=1?'sommet':''}"><svg viewBox="0 0 160 160"><defs><linearGradient id="degrade"><stop offset="0" stop-color="#5a95ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient></defs><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
 <div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
 ${renderEvenements()}
-<div class="card quete"><span class="slot">QUÊTES DU JOUR</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m">Équipement +${Math.round(bonusEquip()*100)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
+<div class="card quete"><span class="slot">QUÊTES DU JOUR</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m">Équipement +${Math.round(bonusEquip()*100)} %</span><span class="m">Badges +${fr(bonusBadges()*100,1)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
 <p class="small" style="margin:6px 0 0">Chaque quête : +100 EXP et +20 ◆. Combo : +25 puis +50 EXP. Les 3 : journée parfaite, +150 EXP et un coffre.</p>
 ${Q.map(q=>`<div class="q ${q.pris?'prise':''} ${q.principale?'princ':''}"><p>${q.txt}</p><div class="bar"><span>${q.pris?'Réclamée':q.fait?'Accomplie':q.rate?'Échouée':'En cours'}</span><i><em style="width:${Math.min(100,q.v/q.but*100)}%;${q.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(q.v,q.but))} / ${fr(q.but)}</span></div>${q.fait&&!q.pris?`<button class="btn reclame" data-act="reclamer" data-c="${q.c}">Réclamer la récompense</button>`:''}${rg('b_esquive')&&!q.principale&&!q.pris&&!q.fait&&!(S.relance||{})[j.cle]?`<button class="btn alt esq" data-act="esquive" data-id="${q.id}">Esquive : relancer cette quête</button>`:''}</div>`).join('')}</div>
 <div class="card surcharge"><span class="slot">SURCHARGE · dépasse ton objectif pour gagner plus</span>
@@ -1186,7 +1196,7 @@ function bonusPassif(s){ // les compétences débloquées le restent pour toujou
 }
 const ELIXIRS={mineur:['Élixir mineur',1.5,'#3ad7ff'],majeur:['Élixir majeur',2,'#ff4d8d']};
 function boostActif(){const b=S.boost;return b&&b.fin>Date.now()?b:null}
-function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s)+.05*rg('c_erud')+.1*rg('c_sagesse')+bonusEquip()+.15*rg('d_eveil')+.25*rg('d_souv')+bonusMaitrise())*(b?b.m:1)*(rg('d_transc')?1.5:1)}
+function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s)+.05*rg('c_erud')+.1*rg('c_sagesse')+bonusEquip()+bonusBadges()+.15*rg('d_eveil')+.25*rg('d_souv')+bonusMaitrise())*(b?b.m:1)*(rg('d_transc')?1.5:1)}
 const fmtM=m=>'×'+String(Math.round(m*100)/100).replace('.',',');
 function boire(t){
   if(!(S.inv.elixirs&&S.inv.elixirs[t]>0))return;
@@ -1470,10 +1480,10 @@ function medaille(b,ok){
 function renderCollection(){
   const C=S.collec||{},s=stats(),nb=COLLEC.filter(b=>C[b.id]).length,neufs=S.badgeNeuf||[];
   const prochains=COLLEC.filter(b=>!C[b.id]&&b.serie!=='secret').map(b=>({b,p:Math.min(1,b.m(s)/b.v)})).sort((x,y)=>y.p-x.p).slice(0,3);
-  let h=`<div class="card"><span class="slot">Collection de badges</span><h3 style="font-size:24px;margin:4px 0">${nb} / ${COLLEC.length} badges</h3><div class="bar"><i><em style="width:${nb/COLLEC.length*100}%"></em></i><span>${Math.round(nb/COLLEC.length*100)} %</span></div><p class="small" style="margin:6px 0 0">Chaque badge rapporte des cristaux : commun 10, rare 25, épique 50, légendaire 100, mythique 200.</p></div>
+  let h=`<div class="card"><span class="slot">Collection de badges</span><h3 style="font-size:24px;margin:4px 0">${nb} / ${COLLEC.length} badges</h3><div class="bar"><i><em style="width:${nb/COLLEC.length*100}%"></em></i><span>${Math.round(nb/COLLEC.length*100)} %</span></div><p class="small" style="margin:6px 0 0">Chaque badge rapporte des cristaux (10 à 200) et un bonus permanent d’EXP et de dégâts : commun +0,1 %, rare +0,2 %, épique +0,3 %, légendaire +0,5 %, mythique +0,8 %.</p><p class="bonus-col">Bonus de ta collection : <b>+${fr(bonusBadges()*100,1)} % EXP</b> · <b>+${fr(bonusBadges()*100,1)} % dégâts</b></p><p class="small" style="margin:4px 0 0">Touche un badge obtenu pour l’afficher sous ton portrait (5 maximum).</p></div>
 <div class="card"><span class="slot">Les plus proches</span>${prochains.map(({b,p})=>`<div class="proche">${medaille(b,false)}<div><b>${esc(b.nom)}</b><div class="bar"><i><em style="width:${p*100}%"></em></i><span>${Math.floor(p*100)} %</span></div><span class="small">${fr(Math.floor(Math.min(b.m(s),b.v)))} / ${fr(b.v)} · +${VALEUR_BADGE[b.r]} ◆</span></div></div>`).join('')}</div>`;
   for(const ser of[...SERIES.map(x=>[x[0],x[1]]),['secret','Secrets']]){const L=COLLEC.filter(b=>b.serie===ser[0]),ok=L.filter(b=>C[b.id]).length;
-    h+=`<div class="card"><span class="slot">${ser[1]} · ${ok}/${L.length}</span><div class="collec">${L.map(b=>{const o=!!C[b.id],sec=b.serie==='secret';return`<div class="bd ${o?'ok':''} ${neufs.includes(b.id)?'neuf':''}">${medaille(b,o)}<b>${o||!sec?esc(b.nom):'???'}</b>${sec?`<span>${o?esc(b.desc):'Secret'}</span>`:''}</div>`}).join('')}</div></div>`}
+    h+=`<div class="card"><span class="slot">${ser[1]} · ${ok}/${L.length}</span><div class="collec">${L.map(b=>{const o=!!C[b.id],sec=b.serie==='secret';return`<div class="bd ${o?'ok':''} ${neufs.includes(b.id)?'neuf':''} ${(S.vitrine||[]).includes(b.id)?'epingle':''}" ${o?`data-act="epingler" data-id="${b.id}" role="button"`:''}>${medaille(b,o)}<b>${o||!sec?esc(b.nom):'???'}</b>${sec?`<span>${o?esc(b.desc):'Secret'}</span>`:''}</div>`}).join('')}</div></div>`}
   setTimeout(()=>{S.badgeNeuf=[];save()},2500);
   return h;
 }
@@ -1615,7 +1625,7 @@ const graine=t=>[...String(t)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,17);
 const PUISSANCE={commun:.05,rare:.1,epique:.18,elementaire:.18,legendaire:.3,mythique:.5};
 const COEF_SLOT={arme:1,tenue:.4,aura:.4,cheveux:.4,yeux:.4,fond:.4};
 const puissanceItem=k=>{const it=ITEMS[k];return it&&COEF_SLOT[it.k]?PUISSANCE[it.r]*COEF_SLOT[it.k]:0};
-const atk=()=>{const eq=(S.inv&&S.inv.eq)||{};return 1+Object.keys(COEF_SLOT).reduce((a,c)=>a+puissanceItem(eq[c]),0)};
+const atk=()=>{const eq=(S.inv&&S.inv.eq)||{};return 1+Object.keys(COEF_SLOT).reduce((a,c)=>a+puissanceItem(eq[c]),0)+bonusBadges()};
 const dureeTxt=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'};
 function ephInit(){S.eph=Object.assign({vaincus:{},base:{},enig:{},boss:{},stats:{monstres:0,boss:0,enigmes:0}},S.eph||{})}
 function degats(id,debut,fin){
@@ -1680,6 +1690,21 @@ ${B.bouclier>=0&&B.etat==='actif'?`<button class="btn reclame" data-act="bouclie
   let ouvert=true;
   const enig=`<div class="ev ev-e"><div class="ev-ic">${ico('ev_enigme')}</div><div><b>Énigmes du jour</b><div class="echelle">${E.map((e,t)=>{const r=R[t],acc=ouvert&&!r;const h=`<button class="palier-e ${r||''} ${acc?'dispo':''}" ${acc?`data-act="enigme" data-t="${t}"`:'disabled'}><em>${PALIERS_E[t]}</em><span>${r==='ok'?'Résolue':r==='ko'?'Ratée':acc?'Jouer':'Verrouillée'}</span></button>`;if(r!=='ok')ouvert=false;return h}).join('')}</div><span class="small">Récompenses : 60, 120, 240 puis 480 EXP (+ coffre rare au palier Légendaire).</span></div></div>`;
   return`<div class="card evenements"><span class="slot">Événements éphémères</span><div class="puiss">${ico('ev_combat','#ffd25a')}<span>Puissance d’attaque <b>×${fr(a,2)}</b><small>1 pas = ${fr(a,2)} dégât${a>1?'s':''} · améliore-la en équipant des objets rares</small></span></div>${boss}${M.map(monstre).join('')}${enig}</div>`;
+}
+
+/* ---------- Bonus de la collection de badges et vitrine sous le portrait ---------- */
+const BONUS_BADGE={commun:.001,rare:.002,epique:.003,legendaire:.005,mythique:.008};
+function bonusBadges(){if(typeof COLLEC==='undefined')return 0;const C=S.collec||{};return COLLEC.reduce((a,b)=>a+(C[b.id]?BONUS_BADGE[b.r]:0),0)}
+function vitrine(){
+  const C=S.collec||{},ok=COLLEC.filter(b=>C[b.id]);
+  let v=(S.vitrine||[]).filter(id=>C[id]).map(id=>COLLEC.find(b=>b.id===id)).filter(Boolean);
+  if(!v.length){const ord=['mythique','legendaire','epique','rare','commun'];v=[...ok].sort((x,y)=>ord.indexOf(x.r)-ord.indexOf(y.r)||String(C[y.id]).localeCompare(String(C[x.id]))).slice(0,5)}
+  return{v:v.slice(0,5),nb:ok.length};
+}
+function renderVitrine(){
+  const el=$('#hdbadges');if(!el||typeof COLLEC==='undefined')return;
+  const{v,nb}=vitrine(),b=bonusBadges();
+  el.innerHTML=`<button class="hd-vit" data-act="voircollec" aria-label="Voir mes badges">${v.map(x=>`<span class="hb">${medaille(x,true)}</span>`).join('')}${Array.from({length:5-v.length},()=>'<span class="hb vide"></span>').join('')}</button><span class="hd-vit-txt">${nb} badge${nb>1?'s':''} · <b>+${fr(b*100,1)} % EXP</b> · <b>+${fr(b*100,1)} % dégâts</b></span>`;
 }
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
 const PORTRAITS=['rang-r','rang-e','rang-d','rang-c','rang-b','rang-a','rang-s']; // Recrue, E, D, C, B, A, S
@@ -1944,7 +1969,7 @@ function renderHeros(){
 }
 const RANGS=['E','E','D','D','C','C','B','B','A','A','S'];
 function renderSommet(){
-  appliquerFond();renderSlots();
+  appliquerFond();renderSlots();renderVitrine();
   const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=n/obj,j=journee(),st=stats(),sd=stadeDe(st.niv);
   $('#sous').textContent=DEVISES[[...j.cle].reduce((a,c)=>a+c.charCodeAt(0),0)%DEVISES.length];
   $('#hpas').textContent=fr(n);$('#hmult').textContent=fmtM(multTotal(st));
@@ -2084,6 +2109,7 @@ document.addEventListener('click',e=>{
   else if(act==='permpas')A.demander();
   else if(act==='test-on'){try{localStorage.setItem(CLE_AVANT,JSON.stringify(S))}catch(e){}S.test=true;save();renderTest();toast('MODE TEST','Ta progression est mise de côté')}
   else if(act==='t')actionTest(a.dataset.x);
+  else if(act==='epingler'){const id=a.dataset.id;let v=(S.vitrine||[]).filter(x=>(S.collec||{})[x]);if(v.includes(id))v=v.filter(x=>x!==id);else{if(v.length>=5){toast('VITRINE PLEINE','Retire d’abord un badge (5 maximum)');return}v.push(id)}S.vitrine=v;save();renderHeros();renderSommet()}
   else if(act==='codetest'){const ok=codeValide($('#codetest').value);if(ok){S.testOuvert=true;S.testEchecs=0;save();renderTest();toast('ACCÈS AUTORISÉ','Mode test déverrouillé sur ce téléphone')}else{S.testEchecs=(S.testEchecs||0)+1;if(S.testEchecs>=5)S.testAttente=Date.now()+6e4;save();const m=$('#codemsg');m.textContent=S.testEchecs>=5?'Trop d’essais : réessaie dans une minute.':'Mot de passe incorrect.';$('#codetest').value='';$('#codetest').classList.add('faux');setTimeout(()=>{const c=$('#codetest');if(c)c.classList.remove('faux')},400);if(S.testEchecs>=5)setTimeout(renderTest,6e4)}}
   else if(act==='testlock'){S.testOuvert=false;save();renderTest()}
   else if(act==='vaincre')vaincre(a.dataset.id);
