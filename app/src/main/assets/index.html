@@ -1003,18 +1003,19 @@ function auraSVG(t,c,g){ // [derrière, devant]
   return['',''];
 }
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
-const PORTRAITS=['rang-e','rang-d','rang-c']; // un portrait par rang, dans l'ordre E, D, C, B, A, S
+const PORTRAITS=['rang-e','rang-d','rang-c',null,'rang-a','rang-s']; // E, D, C, B, A, S (null : on reprend le rang précédent)
 const CADRES=['#9fb6d8','#6fe3ff','#6fe3ff','#9f8bff','#ffd27a','#eaf8ff'];
 function portrait(st,id,cls,eq){
   const e=eq||(S.inv&&S.inv.eq)||{},T=ITEMS[e.tenue],A=ITEMS[e.aura],g='pt'+id;
-  const img=PORTRAITS[Math.min(st,PORTRAITS.length-1)],mini=cls.includes('mini');
-  const cadre=T&&T.p?T.p[4]:CADRES[st],ac=A?A.c:(st>=4?(st>=5?'#6fe3ff':'#ffd27a'):null),at=A?A.t:(ac?'flamme':'');
+  let k=Math.min(st,PORTRAITS.length-1);while(k>0&&!PORTRAITS[k])k--;const img=PORTRAITS[k],manque=k<st,mini=cls.includes('mini');
+  const ac=A?A.c:(manque?'#9f8bff':null),at=A?A.t:(ac?'flamme':'');
+  const cadre=T&&T.p?T.p[4]:CADRES[st];
   const [derriere,devant]=at&&!mini?auraSVG(at,ac,g):['',''];
   let o=`<svg class="pt-fx" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${ac||'#6fe3ff'}" stop-opacity=".6"/><stop offset="1" stop-color="${ac||'#6fe3ff'}" stop-opacity="0"/></linearGradient><filter id="${g}g"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
   if(derriere)o+=`<g opacity=".55" transform="translate(0,-14) scale(1,.78)">${derriere}</g>`;
-  if(!mini&&(st>=4||A))o+=`<circle class="av-anneau" cx="60" cy="44" r="40" fill="none" stroke="${ac||'#eaf8ff'}" stroke-width="1" stroke-dasharray="40 6 2 6" opacity=".8"/>`;
+  if(!mini&&(manque||A))o+=`<circle class="av-anneau" cx="60" cy="44" r="40" fill="none" stroke="${ac||'#eaf8ff'}" stroke-width="1" stroke-dasharray="40 6 2 6" opacity=".8"/>`;
   if(!mini&&st>=3)o+=`<g class="av-eclats" fill="#eaf8ff" filter="url(#${g}g)">${[[10,30],[108,24],[6,70],[112,64],[20,10],[100,96]].slice(0,st+1).map(([x,y])=>`<path d="M${x},${y} l3,-6 l3,7z"/>`).join('')}</g>`;
-  if(!mini&&st>=PORTRAITS.length)o+=`<circle class="av-sigil" cx="60" cy="96" r="${6+st*2}" fill="${ac||'#6fe3ff'}" opacity=".35" filter="url(#${g}g)"/>`;
+  if(!mini&&manque)o+=`<circle class="av-sigil" cx="60" cy="96" r="${6+st*2}" fill="${ac||'#6fe3ff'}" opacity=".35" filter="url(#${g}g)"/>`;
   if(devant)o+=`<g transform="translate(0,-14) scale(1,.78)">${devant}</g>`;
   o+=`</svg>`;
   const arme=!mini&&ITEMS[e.arme]?`<span class="pt-arme">${iconeItem(e.arme)}</span>`:'';
