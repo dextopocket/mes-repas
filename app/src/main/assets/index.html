@@ -1099,7 +1099,7 @@ function renderCollection(){
   return h;
 }
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
-const PORTRAITS=['rang-e','rang-d','rang-c',null,'rang-a','rang-s']; // E, D, C, B, A, S (null : on reprend le rang précédent)
+const PORTRAITS=['rang-e','rang-d','rang-c','rang-b','rang-a','rang-s']; // E, D, C, B, A, S (null : on reprend le rang précédent)
 const CADRES=['#9fb6d8','#6fe3ff','#6fe3ff','#9f8bff','#ffd27a','#eaf8ff'];
 function portrait(st,id,cls,eq){
   const e=eq||(S.inv&&S.inv.eq)||{},T=ITEMS[e.tenue],g='pt'+id,niv=(typeof stats==='function'&&S.inv)?stats().niv:0;
