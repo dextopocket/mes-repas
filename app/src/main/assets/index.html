@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f4d3a">
+<meta name="theme-color" content="#0f2830">
 <title>Mes repas</title>
 <meta name="claude:search" content="Application de planification de repas qui calcule les besoins caloriques à partir du sexe, de l'âge, de la taille, du poids, des horaires et des pas comptés par le podomètre. Elle propose une semaine de repas simples et équilibrés, portions ajustées à l'objectif, avec liste de courses, choix des produits disponibles et suivi du poids. Fonctionne hors connexion.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a15);--card:light-dark(#f3f6f4,#182720);--ink:light-dark(#13201a,#e8efe9);--mute:light-dark(#53635a,#9fb2a6);--green:#1f4d3a;--leaf:light-dark(#2f7a55,#6cc597);--tom:#e4572e;--line:light-dark(#dbe3de,#2a3b32)}
+@font-face{font-family:Rubik;font-weight:400;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:600 700;src:url(fonts/rubik-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:800 900;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fff6ec,#0b1f25);--card:light-dark(#ffffff,#12313a);--ink:light-dark(#10232a,#f3f7f5);--mute:light-dark(#5d6c70,#9db4b8);--green:#0f2830;--leaf:light-dark(#0c9a6a,#3ddc97);--tom:#ff5a1f;--sun:#ffc23c;--line:light-dark(#efe2d3,#21474f);--grad:linear-gradient(120deg,#ff5a1f,#ff9a1f 60%,#ffc23c)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 h1,h2,h3{line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
@@ -44,8 +47,26 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 .warn{border-left:4px solid var(--tom);padding:8px 12px;background:var(--bg);border-radius:8px;margin-top:10px;font-size:14px}
 </style>
 <header>
-  <h1>Mes repas</h1>
-  <p id="sous">Des repas simples, calés sur ton corps et ton objectif.</p>
+  <svg id="scene" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2830"/><stop offset=".62" stop-color="#1d4a52"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#ffc23c" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#ciel)"/>
+    <g class="etoiles" fill="#fff"><circle cx="40" cy="22" r="1.3"/><circle cx="96" cy="48" r="1"/><circle cx="160" cy="18" r="1.4"/><circle cx="222" cy="36" r="1"/><circle cx="352" cy="20" r="1.3"/><circle cx="380" cy="58" r="1"/><circle cx="20" cy="70" r="1"/><circle cx="268" cy="12" r="1.1"/></g>
+    <g class="soleil"><circle cx="362" cy="96" r="60" fill="url(#halo)"/><circle cx="362" cy="96" r="20" fill="#ffc23c"/></g>
+    <path d="M0,180 L0,118 L60,86 L110,112 L170,70 L235,110 L290,84 L340,104 L400,80 L400,180Z" fill="#163d45"/>
+    <path d="M0,180 L0,150 L80,120 L150,140 L300,40 L360,110 L400,96 L400,180Z" fill="#0b2228"/>
+    <path d="M300,40 L282,58 L292,56 L300,48 L310,57 L318,60Z" fill="#fff" opacity=".85"/>
+    <path id="sentier" d="M196,180 L262,158 L230,138 L292,120 L256,100 L308,84 L278,66 L300,40" fill="none" stroke="#ffc23c" stroke-width="2" stroke-dasharray="4 5" opacity=".75"/>
+    <g transform="translate(300 40)"><line x1="0" y1="0" x2="0" y2="-24" stroke="#fff" stroke-width="2"/><path class="drapeau" d="M0,-24 L18,-19 L0,-13Z" fill="#ff5a1f"/></g>
+    <g id="grimpeur" transform="translate(196 180)"><circle class="onde" r="9" fill="#ffc23c" opacity=".5"/><circle r="5.5" fill="#ffc23c" stroke="#0b2228" stroke-width="2"/></g>
+  </svg>
+  <div class="titre">
+    <h1>Mes repas</h1>
+    <p id="sous">Le sommet se gagne pas à pas.</p>
+    <p id="ascension"></p>
+  </div>
   <div id="cible"></div>
 </header>
 <style>
@@ -60,7 +81,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 .days button{flex:none;min-width:52px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
 .days button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .tot{margin-bottom:12px}
-.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:4px 0}
 .bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .bar i em{display:block;height:100%;background:var(--leaf)}
 .bar span:last-child{text-align:right;color:var(--mute)}
@@ -74,7 +95,6 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 .swap{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:20px}
 </style>
 <style>
-#pasbox b{font-size:28px}
 #pasbox .bar{grid-template-columns:minmax(0,1fr) 7em}
 </style>
 <section id="semaine">
@@ -164,7 +184,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 </style>
 <style>
 .anneau{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
-.anneau svg{width:150px;height:150px;transform:rotate(-90deg)}
+.anneau>svg{width:150px;height:150px;transform:rotate(-90deg)}
 .anneau circle{fill:none;stroke-width:14}.anneau .fond{stroke:var(--line)}.anneau .val{stroke:var(--tom);stroke-linecap:round;transition:stroke-dashoffset .8s}
 .anneau b{font-size:36px;display:block;line-height:1}.anneau .serie{display:inline-block;margin-top:10px;background:var(--green);color:#fff;border-radius:20px;padding:4px 12px;font-weight:700;font-size:14px}
 .route{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.route i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--tom))}
@@ -176,7 +196,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 #fete i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:tombe 2.8s ease-in forwards}
 #fete p{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:34px;font-weight:800;color:var(--tom);text-shadow:0 2px 12px var(--bg)}
 @keyframes tombe{to{top:105%;transform:rotate(720deg)}}
-@media(max-width:400px){.anneau{grid-template-columns:120px minmax(0,1fr)}.anneau svg{width:120px;height:120px}}
+@media(max-width:400px){.anneau{grid-template-columns:120px minmax(0,1fr)}.anneau>svg{width:120px;height:120px}}
 </style>
 <section id="defis">
   <h2>Mes défis</h2>
@@ -213,6 +233,88 @@ nav button.on{color:var(--tom)}
   <button data-tab="suivi"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Suivi</button>
   <button data-tab="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
+<div id="toast" role="status"></div>
+<style>
+/* ---------- Thème « ascension » ---------- */
+header{position:relative;padding:0;background:var(--green);overflow:hidden}
+#scene{display:block;width:100%;height:calc(190px + env(safe-area-inset-top))}
+header .titre{position:absolute;top:calc(14px + env(safe-area-inset-top));left:18px;right:18px}
+header h1{font-size:34px;font-weight:800;letter-spacing:-1px;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+header p{margin:2px 0 0;font-size:15px;opacity:.95}
+#ascension{font-weight:700;color:var(--sun);font-size:14px}
+#cible{margin:0;padding:12px 16px 16px;background:var(--green);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#cible span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 8px;font-size:12px;color:#cfe0e2}
+#cible span:first-child{background:var(--grad);border:0;color:#fff}
+#cible b{font-size:15px;color:#fff;white-space:nowrap}
+.etoiles circle{animation:scintille 3s ease-in-out infinite}
+.etoiles circle:nth-child(2n){animation-delay:1.2s}.etoiles circle:nth-child(3n){animation-delay:2.1s}
+@keyframes scintille{50%{opacity:.2}}
+.soleil{animation:leve 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes leve{to{transform:translateY(-8px) scale(1.04)}}
+.drapeau{transform-origin:0 -19px;animation:flotte 1.2s ease-in-out infinite alternate}
+@keyframes flotte{to{transform:scaleX(.8) skewY(6deg)}}
+#grimpeur{transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+.onde{animation:onde 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes onde{from{transform:scale(.6);opacity:.7}to{transform:scale(2.2);opacity:0}}
+
+h2{font-size:30px;font-weight:800;letter-spacing:-.8px;margin:10px 0 14px}
+h2::after{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--grad);margin-top:6px}
+.card{border-radius:20px;padding:16px;box-shadow:0 1px 0 var(--line),0 8px 24px light-dark(rgba(90,50,10,.07),rgba(0,0,0,.25))}
+section.entre .card{animation:monte .55s cubic-bezier(.2,.9,.25,1.15) both}
+section.entre .card:nth-of-type(2){animation-delay:.06s}section.entre .card:nth-of-type(3){animation-delay:.12s}section.entre .card:nth-of-type(4){animation-delay:.18s}
+section.entre .card:nth-of-type(5){animation-delay:.24s}section.entre .card:nth-of-type(n+6){animation-delay:.3s}
+@keyframes monte{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.slot{font-size:12px;font-weight:700;color:var(--tom);text-transform:none;letter-spacing:.2px}
+input,select,textarea{border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fffaf4,#0e2a31)}
+input:focus,select:focus{border-color:var(--tom);outline:0;box-shadow:0 0 0 3px rgba(255,90,31,.2)}
+.btn{position:relative;overflow:hidden;background:var(--grad);border-radius:14px;padding:0 20px;font-weight:800;box-shadow:0 6px 18px rgba(255,90,31,.35);transition:transform .15s}
+.btn:active,.swap:active,.days button:active,nav button:active{transform:scale(.94)}
+.btn:not(.alt)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:brille 3.5s ease-in-out infinite}
+@keyframes brille{60%,100%{transform:translateX(120%)}}
+.btn.alt{background:transparent;color:var(--tom);border:2px solid var(--tom);box-shadow:none}
+.bar i{height:12px;border-radius:6px}
+.bar i em{border-radius:6px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 7px,transparent 7px 14px),var(--grad);background-size:20px 20px,100% 100%;animation:rayures 1s linear infinite;transition:width .9s cubic-bezier(.2,.9,.25,1)}
+@keyframes rayures{to{background-position:20px 0,0 0}}
+.days button{border-radius:14px;font-weight:700;transition:transform .15s}
+.days button.on{background:var(--grad);border-color:transparent;box-shadow:0 4px 12px rgba(255,90,31,.35)}
+.swap{border-radius:14px;color:var(--tom);font-weight:800;transition:transform .3s}
+.swap:hover{transform:rotate(180deg)}
+.meal h3{font-weight:800}
+.meal summary{color:var(--tom)}
+.stat div{background:light-dark(#fff3e6,#0e2a31)}
+.stat b{font-weight:800}
+.warn{border-left-color:var(--sun)}
+#pasbox{background:var(--green);color:#fff}#pasbox .small{color:#cfe0e2}#pasbox .gros{font-size:40px;font-weight:800;display:block;line-height:1.05}#pasbox p b{color:var(--sun)}
+#pasbox .bar span:last-child{color:#cfe0e2}#pasbox .bar i{background:rgba(255,255,255,.14)}
+#pasbox label{color:#cfe0e2}#pasbox input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+.anneau{background:var(--green);color:#fff}.anneau .small{color:#cfe0e2}.anneau .fond{stroke:rgba(255,255,255,.12)}
+.anneau .val{stroke:url(#degrade)}
+.anneau.sommet>svg{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 14px #ffc23c)}}
+.anneau b{font-size:42px;font-weight:800}
+.anneau .serie{display:inline-flex;align-items:center;gap:6px;background:var(--grad);padding:5px 12px 5px 8px}
+.flamme{width:18px;height:22px;transform-origin:50% 100%;animation:flamme .5s ease-in-out infinite alternate}
+@keyframes flamme{to{transform:scaleY(1.12) rotate(3deg)}}
+.route{height:16px;border-radius:8px}
+.route i{background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 7px,transparent 7px 14px),var(--grad);background-size:20px 20px,100%;animation:rayures 1s linear infinite;position:relative}
+.badges div{border-radius:16px;transition:transform .2s;background:light-dark(#fff3e6,#0e2a31)}
+.badges div.on{box-shadow:inset 0 0 0 2px var(--tom);background:light-dark(#fff,#12313a)}
+.badges div.on b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badges div.neuf{animation:pop .7s cubic-bezier(.2,1.6,.4,1) 2}
+@keyframes pop{40%{transform:scale(1.18) rotate(-4deg)}}
+nav{background:light-dark(rgba(255,246,236,.92),rgba(11,31,37,.92));backdrop-filter:blur(10px)}
+nav button{transition:color .2s}
+nav button.on{color:var(--tom)}
+nav button.on svg{animation:saute .45s cubic-bezier(.2,1.6,.4,1)}
+nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--tom);margin-top:1px}
+@keyframes saute{40%{transform:translateY(-6px) scale(1.15)}}
+#maj{background:var(--grad)}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:10;background:var(--green);color:#fff;border-radius:18px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .5s cubic-bezier(.2,1.4,.4,1);max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#toast b{display:block;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#fete p{font-weight:800;font-size:40px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:boum .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes boum{from{transform:scale(.2)}}
+</style>
 
 <script>
 {
@@ -390,11 +492,12 @@ function renderPas(){
   if(A&&A.dispo()&&!A.autorise())h=`<p style="margin-top:0">Autorise le podomètre pour que tes repas s'adaptent à ton activité.</p><button class="btn" data-act="permpas">Activer le podomètre</button>`;
   else{
     const n=p.n??0;
-    h=`<span class="small">Pas depuis ton réveil · ${fr(n*kpp())} kcal brûlées</span><b>${fr(n)}</b><div class="bar"><i><em style="width:${Math.min(100,n/(obj||1)*100)}%"></em></i><span>objectif ${fr(obj)}</span></div>`;
+    h=`<span class="small">Pas depuis ton réveil · ${fr(n*kpp())} kcal brûlées</span><b class="gros">${fr(n)}</b><div class="bar"><i><em style="width:${Math.min(100,n/(obj||1)*100)}%"></em></i><span>objectif ${fr(obj)}</span></div>`;
     if(!p.auto)h+=`<label style="margin-top:8px">Saisir mes pas du jour<input id="pasman" type="number" inputmode="numeric" value="${p.n??''}"></label>`;
     if(p.n!=null)h+=`<p class="small" style="margin-bottom:0">${adj>0?`Tu es en avance sur ton objectif : <b>+${fr(adj)} kcal</b> ajoutées au Repas 2.`:adj<0?`Tu es en retard sur ton objectif : <b>${fr(adj)} kcal</b> retirées du Repas 2 pour garder ton déficit.`:'Pile dans ton objectif : le Repas 2 reste tel quel.'}</p>`;
   }
   el.innerHTML=h;
+  renderSommet();
 }
 
 /* ---------- Défis ---------- */
@@ -445,6 +548,10 @@ function renderDefis(){
   if(df.fait&&!S.defis[j.cle]){S.defis[j.cle]=df.id;save()}
   if(s.today>=s.obj&&s.obj>0&&!S.fete[j.cle]){S.fete={[j.cle]:1};save();confettis()}
   const R=70,C=2*Math.PI*R,pc=Math.min(1,s.today/(s.obj||1));
+  const vus=S.badgesVus||[],nouveaux=BADGES.filter(([c,,t])=>t(s)&&!vus.includes(c));
+  if(S.nivVu!=null&&s.niv>S.nivVu)toast('Niveau supérieur !',`Tu passes ${TITRES[Math.min(s.niv,TITRES.length-1)]}`);
+  else if(nouveaux.length&&S.badgesVus)toast('Badge débloqué !',nouveaux[0][1]);
+  if(S.nivVu!==s.niv||nouveaux.length){S.nivVu=s.niv;setTimeout(()=>{S.badgesVus=BADGES.filter(([,,t])=>t(s)).map(b=>b[0]);save()},1600)}
   // voyage
   let km=s.km%VOYAGE.reduce((a,v)=>a+v[1],0),i=1;while(i<VOYAGE.length&&km>=VOYAGE[i][1]){km-=VOYAGE[i][1];i++}
   const tours=Math.floor(s.km/VOYAGE.reduce((a,v)=>a+v[1],0)),de=VOYAGE[i-1][0],vers=VOYAGE[i][0],etape=VOYAGE[i][1];
@@ -452,8 +559,8 @@ function renderDefis(){
   const sept=[];for(let k=6;k>=0;k--){const d=new Date(j.debut);d.setDate(d.getDate()-k);const kk=cle(d.getTime()),h=k?S.hist[kk]:[s.today,s.obj];sept.push([d.toLocaleDateString('fr-FR',{weekday:'short'}),h?h[0]:0,h?h[1]:s.obj])}
   const mx=Math.max(...sept.map(x=>Math.max(x[1],x[2])),1);
   $("#defisbox").innerHTML=`
-<div class="card anneau"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
-<div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie">${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
+<div class="card anneau ${pc>=1?'sommet':''}"><svg viewBox="0 0 160 160"><defs><linearGradient id="degrade"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffc23c"/></linearGradient></defs><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
+<div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
 <div class="card"><span class="slot">Défi du jour · +100 XP</span><h3 style="font-size:19px;margin:4px 0 8px">${df.txt}</h3>
 <div class="bar"><span>${df.fait?'Réussi':df.rate?'Raté':'En cours'}</span><i><em style="width:${Math.min(100,df.v/df.but*100)}%;${df.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(df.v,df.but))} / ${fr(df.but)}</span></div></div>
 <div class="card"><span class="slot">Niveau ${s.niv+1}</span><h3 style="font-size:22px;margin:2px 0 8px">${TITRES[Math.min(s.niv,TITRES.length-1)]}${s.niv>=TITRES.length?' '+(s.niv-TITRES.length+2):''}</h3>
@@ -463,9 +570,17 @@ function renderDefis(){
 <div class="route"><i style="width:${km/etape*100}%"></i></div>
 <p class="small" style="margin-bottom:0">${fr(km,1)} km sur ${fr(etape)} · encore ${fr(etape-km,1)} km, soit environ ${fr(Math.ceil((etape-km)*100000/(S.profil.taille*.415)/1000)*1000)} pas. ${fr(s.km,1)} km parcourus en tout.</p></div>
 <div class="card"><span class="slot">Mes 7 derniers jours</span>${sept.map(([n,v,o])=>`<div class="bar"><span>${n}</span><i><em style="width:${v/mx*100}%;${v>=o?'':'background:var(--mute)'}"></em></i><span>${fr(v)}</span></div>`).join('')}</div>
-<div class="card"><span class="slot">Badges</span><div class="badges">${BADGES.map(([c,n,t])=>`<div class="${t(s)?'on':''}"><b>${c}</b><span>${n}</span></div>`).join('')}</div></div>`;
+<div class="card"><span class="slot">Badges</span><div class="badges">${BADGES.map(([c,n,t])=>`<div class="${t(s)?'on':''} ${t(s)&&!vus.includes(c)?'neuf':''}"><b>${c}</b><span>${n}</span></div>`).join('')}</div></div>`;
 }
-window.onPas=()=>{syncHist();renderPas();renderPlan();renderDefis()};
+const DEVISES=['Un cran plus haut qu’hier.','Le sommet se gagne pas à pas.','Ta seule limite, c’est hier.','Encore un pas, puis un autre.','Plus fort que ta flemme.','Chaque repas te rapproche du sommet.','Bats celui que tu étais hier.'];
+function renderSommet(){
+  const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=Math.min(1,n/obj),j=journee();
+  $('#sous').textContent=DEVISES[[...j.cle].reduce((a,c)=>a+c.charCodeAt(0),0)%DEVISES.length];
+  $('#ascension').textContent=pc>=1?'Sommet atteint, bravo !':`Ascension du jour : ${Math.floor(pc*100)} %`;
+  try{const p=$('#sentier'),pt=p.getPointAtLength(p.getTotalLength()*pc);$('#grimpeur').setAttribute('transform',`translate(${pt.x} ${pt.y})`)}catch(e){}
+}
+let tt;function toast(t,m){const el=$('#toast');el.innerHTML=`<b>${t}</b>${m}`;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
+window.onPas=()=>{syncHist();renderSommet();renderPas();renderPlan();renderDefis()};
 
 const facteur=(r,cible)=>Math.min(2,Math.max(.5,cible/mac(r.ing).k));
 
@@ -485,7 +600,7 @@ function choisir(ty,ban,compte,eviter){
 function generer(){
   const ban=interdits(),compte={};S.plan=[];
   for(let d=0;d<7;d++){const j={};for(const[s,,,ty]of SLOTS)j[s]=choisir(ty,ban,compte,Object.values(j));S.plan.push(j)}
-  S.coches={};S.jour=0;S.tab='semaine';save();tout();
+  S.coches={};S.jour=journee().jour;S.tab='semaine';save();tout();
 }
 function changer(d,s){
   const ty=SLOTS.find(x=>x[0]===s)[3],ban=interdits(),compte={};
@@ -498,7 +613,7 @@ function renderEntete(){
   $('#cible').innerHTML=[['Objectif',fr(b.kcal)+' kcal'],['Protéines',fr(b.prot)+' g'],['Glucides',fr(b.glu)+' g'],['Lipides',fr(b.lip)+' g']].map(([a,v])=>`<span>${a}<b>${v}</b></span>`).join('');
 }
 function renderProfil(){
-  const p=S.profil;for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','sport','vise','date'])$('#'+k).value=p[k]||'';
+  const p=S.profil;for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','sport','vise','date'])$('#'+k).value=k==='vise'&&!p[k]?'':p[k]??'';
   $('#regimes').innerHTML=REG.map(([k,n])=>`<label class="chk"><input type="checkbox" data-reg="${k}" ${S.ex[k]?'checked':''}>${n}</label>`).join('');
   renderBesoins();
 }
@@ -526,6 +641,7 @@ function renderPlan(){
   el.innerHTML=`<div class="days">${JOURS.map((x,i)=>`<button data-act="jour" data-d="${i}" class="${i===d?'on':''}">${i===jr.jour?'Auj.':x}</button>`).join('')}</div>
 <div class="card tot">${bar('Calories',tot.k,b.kcal+adj,'kcal')}${bar('Protéines',tot.p,b.prot,'g')}${bar('Glucides',tot.g,b.glu,'g')}${bar('Lipides',tot.l,b.lip,'g')}</div>${cartes}
 <div class="row"><button class="btn alt" data-act="gen">Nouvelle semaine</button></div>`;
+  const dj=el.querySelector('.days'),on=dj&&dj.querySelector('.on');if(on)dj.scrollLeft=on.offsetLeft-dj.offsetLeft-60;
 }
 
 function renderCourses(){
@@ -566,7 +682,8 @@ function dessiner(){
 
 function onglet(t){
   S.tab=t;save();
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('section').forEach(s=>{s.classList.toggle('on',s.id===t);s.classList.toggle('entre',s.id===t)});
+  clearTimeout(window._entre);window._entre=setTimeout(()=>document.querySelectorAll('section.entre').forEach(s=>s.classList.remove('entre')),900);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   if(t==='suivi')dessiner();
   if(t==='defis')onPas();
