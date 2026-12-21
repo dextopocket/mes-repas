@@ -808,6 +808,9 @@ section #cible{padding:0;margin:0 0 12px;background:none}
 .hud .chaud b{color:#ffb3c1}
 @keyframes pulseH{50%{box-shadow:0 0 22px rgba(255,77,109,.75)}}
 #defis>h2,#semaine>h2,#courses>h2,#suivi>h2,#produits>h2{letter-spacing:1px}
+
+.carte-svg{width:100%;height:auto;display:block;margin:4px 0 8px;background:radial-gradient(ellipse at 50% 60%,rgba(94,200,255,.08),transparent 70%);border-radius:14px}
+.z-pret{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.z-pret span{display:block;margin-bottom:6px}
 .card.danger{border-color:rgba(255,77,109,.5)}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
@@ -1091,7 +1094,7 @@ function stats(){
   const maxJour=Math.max(today,...jours.map(([,x])=>x[0]),0),nbDefis=Object.keys(S.reclame||{}).filter(k=>k.startsWith('q:')).length+Object.keys(S.defis||{}).length;
   const repas=Object.values(S.manges||{}).reduce((a,m)=>a+Object.keys(m).length,0),maxRatio=Math.max(today/(obj||1),...jours.map(([,x])=>x[0]/(x[1]||1)),0);
   const reussis=jours.filter(([,x])=>x[0]>=x[1]).length+(today>=obj?1:0);
-  const xpRec=Object.entries(S.reclame||{}).reduce((a,[k,v])=>a+(k.startsWith('q:')?(v===1||v===true?100:+v||0):k.startsWith('w:')||k.startsWith('c:')||k.startsWith('x:')||k.startsWith('s:')||k.startsWith('m:')||k.startsWith('v:')||k.startsWith('e:')?(+v>1?+v:0):0),0);
+  const xpRec=Object.entries(S.reclame||{}).reduce((a,[k,v])=>a+(k.startsWith('q:')?(v===1||v===true?100:+v||0):k.startsWith('w:')||k.startsWith('c:')||k.startsWith('x:')||k.startsWith('s:')||k.startsWith('m:')||k.startsWith('v:')||k.startsWith('z:')||k.startsWith('e:')?(+v>1?+v:0):0),0);
   const xp=Math.floor(total/100)+Object.keys(S.defis||{}).length*100+reussis*50+xpRec+(S.xpTest||0);
   let niv=0;while(xp>=PALIERS[niv+1])niv++;
   const bas=PALIERS[niv],haut=PALIERS[niv+1];
@@ -1133,6 +1136,7 @@ function renderDefis(){
 <div class="card anneau ${pc>=1?'sommet':''}"><svg viewBox="0 0 160 160"><defs><linearGradient id="degrade"><stop offset="0" stop-color="#5a95ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient></defs><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
 <div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
 ${renderEvenements()}
+${renderCarte(s)}
 <div class="card quete"><span class="slot">QUÊTES DU JOUR</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m">Équipement +${Math.round(bonusEquip()*100)} %</span><span class="m">Badges +${fr(bonusBadges()*100,1)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
 <p class="small" style="margin:6px 0 0">Chaque quête : +100 EXP et +20 ◆. Combo : +25 puis +50 EXP. Les 3 : journée parfaite, +150 EXP et un coffre.</p>
 ${Q.map(q=>`<div class="q ${q.pris?'prise':''} ${q.principale?'princ':''}"><p>${q.txt}</p><div class="bar"><span>${q.pris?'Réclamée':q.fait?'Accomplie':q.rate?'Échouée':'En cours'}</span><i><em style="width:${Math.min(100,q.v/q.but*100)}%;${q.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(q.v,q.but))} / ${fr(q.but)}</span></div>${q.fait&&!q.pris?`<button class="btn reclame" data-act="reclamer" data-c="${q.c}">Réclamer la récompense</button>`:''}${rg('b_esquive')&&!q.principale&&!q.pris&&!q.fait&&!(S.relance||{})[j.cle]?`<button class="btn alt esq" data-act="esquive" data-id="${q.id}">Esquive : relancer cette quête</button>`:''}</div>`).join('')}</div>
@@ -1151,9 +1155,6 @@ ${(()=>{const X=exploits(),aff=[...X.filter(x=>x.ok&&!x.pris),...['parfait','que
 <div class="statut"><div><span>Niveau</span><b>${s.niv+1}</b></div><div><span>Série</span><b>${s.serie} j</b></div><div><span>Endurance</span><b>${fr(s.moy)}</b></div><div><span>Record</span><b>${fr(s.maxJour)}</b></div><div><span>Quêtes</span><b>${s.nbDefis}</b></div><div><span>Distance</span><b>${fr(s.km,1)} km</b></div></div>
 <div class="bar"><span>EXP</span><i><em style="width:${(s.xp-s.bas)/(s.haut-s.bas)*100}%"></em></i><span>${fr(s.xp-s.bas)} / ${fr(s.haut-s.bas)}</span></div>
 <p class="small" style="margin-bottom:0">Plus que <b style="color:var(--leaf)">${fr(s.haut-s.xp)} EXP</b> avant le niveau ${s.niv+2}. Rang suivant (${LETTRES[Math.min(6,stadeDe(s.niv)+1)]}) au niveau ${RANG_NIV[Math.min(6,stadeDe(s.niv)+1)]}. Chaque niveau : +30 ◆ ; tous les 5 niveaux : coffre rare ; tous les 10 : coffre épique ; nouveau rang : coffre légendaire.</p></div>
-<div class="card"><span class="slot">Tour de France à pied${tours?` · tour ${tours+1}`:''}</span><h3 style="font-size:19px;margin:4px 0 8px">${de} → ${vers}</h3>
-<div class="route"><i style="width:${km/etape*100}%"></i></div>
-<p class="small" style="margin-bottom:0">${fr(km,1)} km sur ${fr(etape)} · encore ${fr(etape-km,1)} km, soit environ ${fr(Math.ceil((etape-km)*100000/(S.profil.taille*.415)/1000)*1000)} pas. ${fr(s.km,1)} km parcourus en tout.</p></div>
 <div class="card"><span class="slot">Mes 7 derniers jours</span>${sept.map(([n,v,o])=>`<div class="bar"><span>${n}</span><i><em style="width:${v/mx*100}%;${v>=o?'':'background:var(--mute)'}"></em></i><span>${fr(v)}</span></div>`).join('')}</div>
 <div class="card"><span class="slot">COLLECTION · ${COLLEC.filter(b=>(S.collec||{})[b.id]).length} / ${COLLEC.length} badges</span><div class="collec apercu-c">${COLLEC.filter(b=>(S.collec||{})[b.id]).slice(-8).map(b=>`<div class="bd ok">${medaille(b,true)}</div>`).join('')||'<p class="small">Aucun badge pour l’instant : ton premier arrive vite.</p>'}</div><button class="btn alt" style="width:100%;margin-top:8px" data-act="voircollec">Voir toute la collection</button></div>`;
 }
@@ -1563,7 +1564,7 @@ function suivanteCeleb(){
     el._t=setTimeout(fermer,3200);
   }else if(type==='victoire'){
     el.style.setProperty('--rc',d.boss?'#d4a8ff':'#ff8a9e');
-    el.innerHTML=`<div class="cl-halo"></div><div class="cl-boite"><div class="cl-mob">${ico(d.ic)}<i class="cl-slash"></i><i class="cl-slash s2"></i></div><span class="cl-ruban">${d.boss?'BOSS VAINCU':'VICTOIRE'}</span><h3>${esc(d.nom)}</h3><p class="cl-sous">${esc(d.sous)}</p><p class="cl-tap">Touche pour continuer</p></div>`;
+    el.innerHTML=`<div class="cl-halo"></div><div class="cl-boite"><div class="cl-mob">${ico(d.ic)}<i class="cl-slash"></i><i class="cl-slash s2"></i></div><span class="cl-ruban">${d.titre||(d.boss?'BOSS VAINCU':'VICTOIRE')}</span><h3>${esc(d.nom)}</h3><p class="cl-sous">${esc(d.sous)}</p><p class="cl-tap">Touche pour continuer</p></div>`;
     setTimeout(()=>boum({particleCount:d.boss?160:80,spread:140,startVelocity:38,origin:{y:.42},colors:d.boss?['#d4a8ff','#ffd25a','#fff']:['#ff8a9e','#ffd25a','#fff']}),1150);
     if(d.boss)setTimeout(()=>{boum({particleCount:80,angle:60,spread:55,origin:{x:0,y:.85}});boum({particleCount:80,angle:120,spread:55,origin:{x:1,y:.85}})},1500);
     el._t=setTimeout(fermer,4200);
@@ -1964,8 +1965,54 @@ function semaine(){
     if(k===j.cle){if((pasDuJour().n??0)>=S.profil.pas)ok++}else{const h=S.hist[k];if(h&&h[0]>=h[1])ok++}}
   return{ok,but:5,c:'w:'+lundi,pris:!!S.reclame['w:'+lundi]};
 }
+
+/* ---------- Carte du monde ---------- */
+const ZONES=[
+ ['Plaine des Recrues',15,'#9fb3c8','commun',150],
+ ['Forêt de Terre',30,'#5fbf5a','commun',300],
+ ['Lacs d’Azur',45,'#3ab0ff','rare',500],
+ ['Pics du Vent',60,'#9ef0e0','rare',700],
+ ['Volcans Ardents',80,'#ff7a2a','epique',1000],
+ ['Citadelle de Lumière',100,'#ffe27a','epique',1400],
+ ['Sanctuaire Primordial',130,'#c48bff','legendaire',2000]
+];
+const ZPOS=[[30,190],[95,150],[50,100],[120,60],[200,95],[250,40],[310,85],[300,170]];
+function carte(s){
+  const tot=ZONES.reduce((a,z)=>a+z[1],0),tour=Math.floor(s.km/tot);let km=s.km-tour*tot,i=0;
+  while(i<ZONES.length-1&&km>=ZONES[i][1]){km-=ZONES[i][1];i++}
+  if(km>ZONES[i][1])km=ZONES[i][1];
+  const pretes=[];for(let t=0;t<=tour;t++)ZONES.forEach((z,k)=>{if(t<tour||k<i){const c=`z:${t}:${k}`;if(!S.reclame[c])pretes.push({c,k,t})}});
+  return{tour,i,km,pretes};
+}
+function renderCarte(s){
+  const C=carte(s),z=ZONES[C.i],f=C.km/z[1],[x0,y0]=ZPOS[C.i],[x1,y1]=ZPOS[C.i+1],px=x0+(x1-x0)*f,py=y0+(y1-y0)*f;
+  const seg=ZONES.map((zz,k)=>{const[a,b]=ZPOS[k],[c,d]=ZPOS[k+1],fait=k<C.i,ici=k===C.i;return`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${fait?zz[2]:'rgba(255,255,255,.15)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${fait?'0':'2 9'}"/>`+(ici?`<line x1="${a}" y1="${b}" x2="${px}" y2="${py}" stroke="${zz[2]}" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${zz[2]})"/>`:'')}).join('');
+  const noeuds=ZPOS.map(([a,b],k)=>{const ok=k<=C.i,zz=ZONES[Math.min(k,ZONES.length-1)];const fin=k===ZONES.length;return`<g><circle cx="${a}" cy="${b}" r="${fin?13:10}" fill="${ok?'#0d182e':'#0a1020'}" stroke="${fin?'#ffd25a':ok?zz[2]:'rgba(255,255,255,.25)'}" stroke-width="3"/>${fin?`<text x="${a}" y="${b+5}" text-anchor="middle" font-size="14" fill="#ffd25a">★</text>`:k<C.i?`<text x="${a}" y="${b+4}" text-anchor="middle" font-size="11" fill="${zz[2]}">✓</text>`:''}</g>`}).join('');
+  const pr=C.pretes.length>2?`<div class="z-pret"><span><b>${C.pretes.length} zones conquises</b> attendent leur butin</span><button class="btn reclame" data-act="reclamerZones">Réclamer tout le butin</button></div>`:C.pretes.map(p=>{const zz=ZONES[p.k],xp=Math.round(zz[4]*(1+p.t*.5)*multTotal(s));return`<div class="z-pret"><span>Zone conquise : <b>${zz[0]}</b>${p.t?` (tour ${p.t+1})`:''}</span><button class="btn reclame" data-act="reclamer" data-c="${p.c}">Réclamer · +${fr(xp)} EXP · coffre ${RARETES[zz[3]][0].toLowerCase()}</button></div>`}).join('');
+  const resteKm=z[1]-C.km,restePas=Math.ceil(resteKm*100000/(S.profil.taille*.415)/100)*100;
+  return`<div class="card carte"><span class="slot">CARTE DU MONDE${C.tour?` · tour ${C.tour+1}`:''}</span>
+<h3 style="font-size:19px;margin:6px 0 2px;color:${z[2]}">${z[0]}</h3><p class="small" style="margin:0 0 6px">Zone ${C.i+1} / ${ZONES.length} · ${fr(C.km,1)} km sur ${fr(z[1])} · encore ~${fr(restePas)} pas pour la conquérir</p>
+<svg viewBox="0 0 340 220" class="carte-svg"><defs><radialGradient id="brume"><stop offset="0" stop-color="${z[2]}" stop-opacity=".35"/><stop offset="1" stop-color="${z[2]}" stop-opacity="0"/></radialGradient></defs><circle cx="${px}" cy="${py}" r="46" fill="url(#brume)"/>${seg}${noeuds}<g class="moi" transform="translate(${px} ${py})"><circle r="8" fill="#fff"/><circle r="13" fill="none" stroke="#fff" stroke-width="2" opacity=".6"><animate attributeName="r" values="9;18;9" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="1.8s" repeatCount="indefinite"/></circle></g></svg>
+<div class="route"><i style="width:${f*100}%;background:${z[2]}"></i></div>
+<p class="small" style="margin:6px 0 0">Chaque zone conquise rapporte de l'EXP et un coffre. Le dernier sanctuaire ouvre un nouveau tour, mieux récompensé.</p>${pr}</div>`;
+}
+function reclamerZones(){
+  const C=carte(stats()),m=multTotal(stats());let xp=0,cr=0;const cf={};
+  C.pretes.forEach(p=>{const zz=ZONES[p.k],x=Math.round(zz[4]*(1+p.t*.5)*m);S.reclame[p.c]=x;xp+=x;cr+=50+p.k*25;S.inv.coffres[zz[3]]++;cf[zz[3]]=(cf[zz[3]]||0)+1});
+  S.inv.cristaux+=cr;save();
+  celebrer('victoire',{ic:'s_voyage',titre:'TERRES CONQUISES',nom:C.pretes.length+' zones',sous:`+${fr(xp)} EXP · +${cr} ◆ · `+Object.entries(cf).map(([r,n])=>n+' coffre'+(n>1?'s':'')+' '+RARETES[r][0].toLowerCase()).join(', ')});
+  renderDefis();renderHeros();renderSommet();
+}
+function reclamerZone(c){
+  if(S.reclame[c])return;const[,t,k]=c.split(':').map(Number),zz=ZONES[k];if(!zz)return;
+  const C=carte(stats());if(!C.pretes.find(p=>p.c===c))return;
+  const xp=Math.round(zz[4]*(1+t*.5)*multTotal(stats()));S.reclame[c]=xp;S.inv.coffres[zz[3]]++;S.inv.cristaux+=50+k*25;save();
+  celebrer('victoire',{ic:'s_voyage',titre:'ZONE CONQUISE',nom:zz[0],sous:`+${fr(xp)} EXP · coffre ${RARETES[zz[3]][0].toLowerCase()} · +${50+k*25} ◆`});
+  renderDefis();renderHeros();renderSommet();
+}
 function reclamer(c){
   if(S.reclame[c])return;
+  if(c.startsWith('z:'))return reclamerZone(c);
   const st=stats(),m=multTotal(st),j=journee(),hh=new Date().getHours();if(hh>=2&&hh<5){S.flags=S.flags||{};S.flags.nuit=1}
   if(c.startsWith('q:')){
     const deja=Object.keys(S.reclame).filter(k=>k.startsWith('q:'+j.cle+':')).length,ch=25*rg('b_chaine'),combo=deja?Math.min(deja,3)*25+ch:0;
@@ -2158,6 +2205,7 @@ document.addEventListener('click',e=>{
   else if(act==='permpas')A.demander();
   else if(act==='test-on'){try{localStorage.setItem(CLE_AVANT,JSON.stringify(S))}catch(e){}S.test=true;save();renderTest();toast('MODE TEST','Ta progression est mise de côté')}
   else if(act==='t')actionTest(a.dataset.x);
+  else if(act==='reclamerZones')reclamerZones();
   else if(act==='reset1')$('#resetbox').innerHTML=`<p class="warn" style="margin-top:0">Es-tu sûr ? Ta progression sera définitivement effacée. Pense à « Copier mes données » avant si tu veux pouvoir revenir en arrière.</p><label class="chk"><input type="checkbox" id="garderprof" checked>Garder mon profil (âge, poids, horaires, objectifs) et ma semaine de repas</label><div class="row" style="margin-top:8px"><button class="btn" style="background:#ff4d6d;color:#fff;box-shadow:0 4px 0 #a3122b" data-act="reset2">Oui, tout effacer</button><button class="btn alt" data-act="reset0">Annuler</button></div>`;
   else if(act==='reset0')$('#resetbox').innerHTML=`<button class="btn alt" data-act="reset1">Tout réinitialiser</button>`;
   else if(act==='reset2')toutReinitialiser($('#garderprof').checked);
