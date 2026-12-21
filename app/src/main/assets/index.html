@@ -322,87 +322,69 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
 const I={
 avoine:["Flocons d'avoine",370,13,60,7,'Épicerie',['gluten']],
 lait:['Lait demi-écrémé',46,3.3,4.8,1.6,'Frais',['lait']],
-skyr:['Skyr nature',60,10.5,4,.2,'Frais',['lait']],
+fblanc:['Fromage blanc 0 %',47,7.5,4,.2,'Frais',['lait']],
+yaourt:['Yaourts nature',50,4,5.5,1.5,'Frais',['lait'],125,'yaourt'],
+emmental:['Emmental râpé',380,28,0,29,'Frais',['lait']],
+oeuf:['Œufs',140,12.5,.7,9.8,'Frais',['oeuf'],55,'œuf'],
+jambon:['Jambon blanc',115,20,1,3.5,'Frais',['porc'],40,'tranche'],
+poulet:['Blanc de poulet',110,23,0,1.5,'Viande & poisson',['viande']],
+steak:['Steak haché 5 %',125,21,0,5,'Viande & poisson',['viande'],125,'steak'],
+colin:['Colin surgelé',80,18,0,.7,'Surgelés',['poisson']],
+thon:['Thon au naturel (boîte)',110,25,0,1,'Épicerie',['poisson']],
+pain:['Pain complet',240,9,41,3,'Boulangerie',['gluten'],40,'tranche'],
+pates:['Pâtes',350,12,70,1.5,'Épicerie',['gluten']],
+riz:['Riz',355,8,78,.9,'Épicerie',[]],
+semoule:['Semoule',360,12,72,1.5,'Épicerie',['gluten']],
+pdt:['Pommes de terre',80,2,17,.1,'Fruits & légumes',[]],
+sauce:['Sauce tomate',35,1.5,6,.3,'Épicerie',[]],
+mais:['Maïs (boîte)',90,3,15,1.5,'Épicerie',[]],
+huile:["Huile d'olive",900,0,0,100,'Épicerie',[]],
+miel:['Miel',320,.4,80,0,'Épicerie',[]],
+choco:['Chocolat noir',560,7,35,40,'Épicerie',[]],
 banane:['Bananes',90,1.1,20,.3,'Fruits & légumes',[],120,'banane'],
 pomme:['Pommes',53,.3,12,.2,'Fruits & légumes',[],150,'pomme'],
-oeuf:['Œufs',140,12.5,.7,9.8,'Frais',['oeuf'],55,'œuf'],
-pain:['Pain complet',240,9,41,3,'Boulangerie',['gluten'],40,'tranche'],
-bdc:['Beurre de cacahuète',600,25,15,50,'Épicerie',[]],
-miel:['Miel',320,.4,80,0,'Épicerie',[]],
-riz:['Riz basmati (cru)',355,8,78,.9,'Épicerie',[]],
-pates:['Pâtes complètes (crues)',350,13,65,2.5,'Épicerie',['gluten']],
-semoule:['Semoule (crue)',360,12,72,1.5,'Épicerie',['gluten']],
-quinoa:['Quinoa (cru)',370,14,64,6,'Épicerie',[]],
-pdt:['Pommes de terre',80,2,17,.1,'Fruits & légumes',[]],
-lentilles:['Lentilles corail (crues)',340,24,50,1.5,'Épicerie',[]],
-pchiches:['Pois chiches en conserve (égouttés)',140,7.5,18,2.5,'Épicerie',[]],
-hrouges:['Haricots rouges en conserve (égouttés)',110,7.5,15,.5,'Épicerie',[]],
-mais:['Maïs en conserve',90,3,15,1.5,'Épicerie',[]],
-coulis:['Coulis de tomate',35,1.5,6,.3,'Épicerie',[]],
-huile:["Huile d'olive",900,0,0,100,'Épicerie',[]],
-noix:['Cerneaux de noix',690,15,7,65,'Épicerie',[]],
-choco:['Chocolat noir 70 %',580,8,33,42,'Épicerie',[]],
-tortilla:['Tortillas de blé',310,8.5,52,7,'Épicerie',['gluten'],60,'tortilla'],
-galette:['Galettes de riz soufflé',390,8,82,3,'Épicerie',[],8,'galette'],
-poulet:['Blanc de poulet',110,23,0,1.5,'Viande & poisson',['viande']],
-steak:['Steak haché 5 %',125,21,0,5,'Viande & poisson',['viande']],
-jambon:['Jambon blanc',115,20,1,3.5,'Viande & poisson',['porc'],40,'tranche'],
-thon:['Thon au naturel',110,25,0,1,'Épicerie',['poisson']],
-saumon:['Pavés de saumon',200,20,0,13,'Viande & poisson',['poisson']],
-colin:['Colin ou cabillaud surgelé',80,18,0,.7,'Surgelés',['poisson']],
-tofu:['Tofu nature',125,13,2,7.5,'Frais',[]],
-emmental:['Emmental râpé',380,28,0,29,'Frais',['lait']],
-mozza:['Mozzarella',250,18,2,19,'Frais',['lait']],
-feta:['Feta',265,14,1,22,'Frais',['lait']],
-creme:['Crème légère 15 %',160,2.5,4,15,'Frais',['lait']],
-courgette:['Courgettes',17,1.2,2,.3,'Fruits & légumes',[]],
-tomate:['Tomates',18,.9,3,.2,'Fruits & légumes',[]],
-poivron:['Poivrons',28,1,5,.3,'Fruits & légumes',[]],
+tomate:['Tomates',18,.9,3,.2,'Fruits & légumes',[],120,'tomate'],
 carotte:['Carottes',36,.7,7,.3,'Fruits & légumes',[]],
-concombre:['Concombre',13,.6,2.4,.1,'Fruits & légumes',[]],
-oignon:['Oignons',40,1.2,8,.2,'Fruits & légumes',[]],
-avocat:['Avocats',200,2,2,20,'Fruits & légumes',[],150,'avocat'],
-brocoli:['Brocoli surgelé',30,2.8,3,.4,'Surgelés',[]],
+courgette:['Courgettes',17,1.2,2,.3,'Fruits & légumes',[]],
+salade:['Salade verte',15,1.3,1.5,.2,'Fruits & légumes',[]],
 hverts:['Haricots verts surgelés',28,2,4,.2,'Surgelés',[]],
-epinards:['Épinards surgelés',25,3,1.5,.4,'Surgelés',[]],
-poelee:['Poêlée de légumes surgelée',45,1.8,6,1.5,'Surgelés',[]],
-fruitsr:['Fruits rouges surgelés',45,1,8,.3,'Surgelés',[]]
+brocoli:['Brocoli surgelé',30,2.8,3,.4,'Surgelés',[]],
+poelee:['Poêlée de légumes surgelée',45,1.8,6,1.5,'Surgelés',[]]
 };
 const RAYONS=['Fruits & légumes','Viande & poisson','Frais','Surgelés','Boulangerie','Épicerie'];
 
 // [id, nom, type, minutes, ingrédients (g pour 1 portion), étapes]
 const R=[
-['porridge','Porridge banane','pdj',8,'avoine:50,lait:200,banane:100,miel:10','Faire chauffer le lait et l\'avoine 4 min en remuant. Ajouter la banane en rondelles et le miel.'],
-['skyrbowl','Bol skyr fruits rouges','pdj',3,'skyr:200,fruitsr:100,avoine:30,miel:10','Décongeler les fruits 1 min au micro-ondes. Verser sur le skyr, ajouter l\'avoine et le miel.'],
-['oeufstoast','Œufs brouillés sur pain complet','pdj',8,'pain:80,oeuf:110,tomate:100,huile:3','Battre les œufs, cuire à feu doux en remuant. Servir sur le pain grillé avec la tomate en tranches.'],
-['tartbdc','Tartines beurre de cacahuète et banane','pdj',4,'pain:80,bdc:20,banane:100,skyr:150','Griller le pain, tartiner, ajouter la banane. Le skyr à côté.'],
-['overnight','Overnight oats pomme','pdj',5,'avoine:50,skyr:150,lait:100,pomme:120','La veille : mélanger avoine, skyr et lait dans un bocal, garder au frais. Le matin, ajouter la pomme râpée.'],
-['oeufsjambon','Œufs, jambon et pain','pdj',6,'oeuf:110,jambon:40,pain:60,pomme:150','Cuire les œufs à la poêle ou durs (9 min). Servir avec le jambon, le pain et la pomme.'],
+['porridge','Porridge à la banane','pdj',5,'avoine:50,lait:200,banane:100','Chauffer le lait et l\'avoine 3 min au micro-ondes ou à la casserole. Ajouter la banane en rondelles.'],
+['fbpomme','Fromage blanc, avoine et pomme','pdj',3,'fblanc:200,avoine:30,pomme:150,miel:10','Couper la pomme en dés. Tout mélanger dans un bol.'],
+['brouilles','Œufs brouillés et tartines','pdj',6,'pain:80,oeuf:110,tomate:120','Battre les œufs, cuire à feu doux en remuant 3 min. Servir avec le pain grillé et la tomate.'],
+['tartjambon','Tartines jambon et yaourt','pdj',3,'pain:80,jambon:40,yaourt:125,pomme:150','Griller le pain, ajouter le jambon. Le yaourt et la pomme à côté.'],
+['oeufsjambon','Œufs, jambon et fruit','pdj',8,'oeuf:110,jambon:40,pomme:150,fblanc:100','Œufs au plat ou durs. Avec le jambon, le fromage blanc et la pomme.'],
+['fbbanane','Fromage blanc, banane et miel','pdj',2,'fblanc:200,banane:120,miel:10,choco:10','Banane en rondelles sur le fromage blanc, un filet de miel. Le carré de chocolat pour finir.'],
+['tartmiel','Tartines au miel et fromage blanc','pdj',3,'pain:60,miel:15,fblanc:150,banane:100','Griller le pain et étaler le miel. Fromage blanc et banane à côté.'],
 
-['pouletriz','Poulet, riz et brocoli','repas',20,'riz:70,poulet:130,brocoli:200,huile:10','Cuire le riz. Couper le poulet en dés et le dorer 8 min à l\'huile. Cuire le brocoli 6 min à la vapeur ou à l\'eau.'],
-['bolo','Pâtes complètes bolognaise','repas',20,'pates:80,steak:120,coulis:150,oignon:50,emmental:15,huile:5','Cuire les pâtes. Faire revenir l\'oignon puis le steak émietté, ajouter le coulis et laisser mijoter 10 min. Parsemer d\'emmental.'],
-['saumonpdt','Saumon, pommes de terre et haricots verts','repas',25,'saumon:120,pdt:250,hverts:200,huile:5','Cuire les pommes de terre en morceaux 15 min à l\'eau et les haricots 8 min. Cuire le saumon 4 min par face à la poêle.'],
-['dahl','Dahl de lentilles corail','repas',25,'lentilles:70,coulis:150,oignon:60,epinards:150,riz:50,huile:10','Faire revenir l\'oignon, ajouter lentilles, coulis, épinards et 300 ml d\'eau. Cuire 15 min (curry si tu en as). Servir avec le riz.'],
-['omelette','Omelette pommes de terre et courgette','repas',25,'oeuf:165,pdt:200,courgette:200,emmental:20,huile:10','Cuire les pommes de terre en dés 12 min à la poêle avec l\'huile, ajouter la courgette 5 min. Verser les œufs battus et le fromage, cuire à couvert 5 min.'],
-['wraps','Wraps poulet crudités','repas',15,'tortilla:120,poulet:120,tomate:100,concombre:80,skyr:50','Cuire le poulet en lamelles. Garnir les tortillas de poulet, crudités et skyr (sel, poivre, herbes).'],
-['salthon','Salade thon, riz et maïs','repas',15,'riz:60,thon:120,mais:80,tomate:150,concombre:100,huile:10','Cuire le riz et le refroidir. Mélanger avec le thon égoutté, le maïs, les légumes en dés et l\'huile.'],
-['tofu','Poêlée de légumes, tofu et semoule','repas',15,'tofu:150,poelee:250,semoule:60,huile:10','Dorer le tofu en dés 5 min, ajouter la poêlée 8 min. Verser de l\'eau bouillante sur la semoule, couvrir 5 min.'],
-['chili','Chili con carne','repas',25,'steak:110,hrouges:150,coulis:150,poivron:100,oignon:50,riz:60','Faire revenir oignon et poivron, ajouter la viande puis les haricots et le coulis (épices). Mijoter 10 min. Servir avec le riz.'],
-['colin','Colin, semoule et carottes','repas',20,'colin:180,semoule:70,carotte:200,huile:10','Cuire les carottes en rondelles 12 min. Cuire le poisson 8 min à la poêle avec l\'huile. Préparer la semoule à l\'eau bouillante.'],
-['bowl','Bowl quinoa, pois chiches et avocat','repas',20,'quinoa:60,pchiches:150,carotte:100,avocat:70,concombre:100,huile:5','Cuire le quinoa 12 min. Râper la carotte, couper concombre et avocat. Assembler avec les pois chiches et l\'huile.'],
-['pastajambon','Pâtes jambon, courgette et crème','repas',20,'pates:80,jambon:90,courgette:200,creme:30','Cuire les pâtes. Faire revenir la courgette 6 min, ajouter le jambon en lanières et la crème. Mélanger aux pâtes.'],
-['steakpdt','Steak, pommes de terre sautées et tomates','repas',25,'steak:130,pdt:250,tomate:150,huile:10','Faire sauter les pommes de terre en dés 15 min à l\'huile. Cuire le steak 3 min par face. Tomates en salade.'],
-['curry','Curry de pois chiches et épinards','repas',20,'pchiches:180,epinards:150,coulis:100,riz:60,oignon:50,huile:5','Faire revenir l\'oignon, ajouter pois chiches, épinards, coulis et curry. Mijoter 10 min. Servir avec le riz.'],
-['pizzawrap','Pizza tortilla et salade','repas',15,'tortilla:60,coulis:60,mozza:60,jambon:50,poivron:60,tomate:150','Étaler le coulis sur la tortilla, ajouter jambon, poivron et mozzarella. 10 min au four à 200 °C. Tomates en salade.'],
-['pouletpates','Poulet, pâtes et poêlée de légumes','repas',20,'pates:80,poulet:120,poelee:200,huile:5','Cuire les pâtes. Dorer le poulet en dés, ajouter la poêlée 8 min. Mélanger.'],
-['saladefeta','Salade de lentilles, feta et œuf','repas',20,'lentilles:60,oeuf:55,feta:30,tomate:150,concombre:100,huile:10','Cuire les lentilles 10 min, refroidir. Œuf dur 9 min. Mélanger avec les légumes en dés, la feta et l\'huile.'],
+['pouletriz','Poulet, riz et haricots verts','repas',20,'riz:70,poulet:130,hverts:200,huile:10','Cuire le riz. Couper le poulet en morceaux et le dorer 8 min à la poêle avec l\'huile. Cuire les haricots 8 min à l\'eau.'],
+['bolo','Pâtes bolognaise','repas',15,'pates:80,steak:120,sauce:150,emmental:15','Cuire les pâtes. Émietter le steak à la poêle 5 min, ajouter la sauce tomate 3 min. Mélanger, parsemer de fromage.'],
+['omelettepdt','Omelette et pommes de terre','repas',20,'oeuf:165,pdt:250,huile:10,salade:80','Cuire les pommes de terre en dés 12 min à la poêle avec l\'huile. Verser les œufs battus, cuire 4 min. Salade à côté.'],
+['rizthon','Salade de riz au thon','repas',15,'riz:60,thon:120,mais:80,tomate:150,huile:10','Cuire le riz, le passer sous l\'eau froide. Mélanger avec le thon, le maïs, les tomates en dés et l\'huile.'],
+['steakpdt','Steak, pommes de terre et carottes','repas',20,'steak:130,pdt:250,carotte:150,huile:5','Cuire pommes de terre et carottes en morceaux 15 min à l\'eau. Cuire le steak 3 min par face.'],
+['colinriz','Colin, riz et brocoli','repas',20,'colin:180,riz:70,brocoli:200,huile:10','Cuire le riz et le brocoli à l\'eau. Cuire le colin 8 min à la poêle avec l\'huile, retourner à mi-cuisson.'],
+['patesthon','Pâtes au thon et à la tomate','repas',15,'pates:80,thon:100,sauce:150,emmental:15','Cuire les pâtes. Chauffer la sauce tomate avec le thon 3 min. Mélanger, parsemer de fromage.'],
+['pouletpoelee','Poulet, légumes et semoule','repas',15,'poulet:120,poelee:250,semoule:60,huile:5','Dorer le poulet en dés 5 min, ajouter la poêlée 8 min. Verser de l\'eau bouillante sur la semoule, couvrir 5 min.'],
+['croque','Croque-monsieur et salade','repas',10,'pain:100,jambon:60,emmental:30,salade:100','Garnir le pain de jambon et de fromage. 8 min au four ou à la poêle avec un couvercle. Salade à côté.'],
+['patescourgette','Pâtes, jambon et courgette','repas',15,'pates:80,jambon:90,courgette:200,emmental:15','Cuire les pâtes. Faire revenir la courgette en dés 6 min, ajouter le jambon coupé. Mélanger avec les pâtes et le fromage.'],
+['oeufsriz','Œufs au plat, riz et tomates','repas',15,'oeuf:110,riz:70,tomate:200,huile:5','Cuire le riz. Cuire les œufs au plat 3 min. Tomates en salade.'],
+['semouleoeufs','Semoule, légumes et œufs durs','repas',15,'semoule:70,poelee:250,oeuf:110,huile:5','Œufs durs 9 min. Poêlée 8 min à la poêle. Semoule à l\'eau bouillante, couvrir 5 min.'],
+['rizcantonais','Riz cantonais express','repas',15,'riz:70,oeuf:55,jambon:60,poelee:150,huile:10','Cuire le riz. À la poêle : la poêlée 5 min, puis le riz, le jambon en dés et l\'œuf battu, en remuant 3 min.'],
+['saladepdt','Salade de pommes de terre, thon et œuf','repas',20,'pdt:250,thon:100,oeuf:55,tomate:150,huile:10','Cuire les pommes de terre 15 min et l\'œuf 9 min. Couper, mélanger avec le thon, les tomates et l\'huile.'],
 
-['skyrnoix','Skyr et noix','col',1,'skyr:150,noix:15','Rien à cuire.'],
-['pommebdc','Pomme et beurre de cacahuète','col',2,'pomme:150,bdc:15','Couper la pomme en quartiers, tremper dans le beurre de cacahuète.'],
-['oeufdur','Œuf dur et pain complet','col',10,'oeuf:55,pain:40,tomate:80','Œuf dur 9 min. Avec le pain et la tomate.'],
-['choco','Chocolat noir et pomme','col',1,'choco:15,pomme:150','Rien à cuire.'],
-['banoix','Banane et noix','col',1,'banane:120,noix:15','Rien à cuire.'],
-['galettes','Galettes de riz et beurre de cacahuète','col',2,'galette:24,bdc:15,banane:60','Tartiner les galettes, ajouter quelques rondelles de banane.']
+['yaourtbanane','Yaourt et banane','col',1,'yaourt:125,banane:100','Rien à cuire.'],
+['pommefromage','Pomme et fromage','col',1,'pomme:150,emmental:20','Rien à cuire.'],
+['oeufdur','Œuf dur et pain','col',10,'oeuf:55,pain:40','Œuf dur 9 min.'],
+['chocopomme','Chocolat noir et pomme','col',1,'choco:15,pomme:150','Rien à cuire.'],
+['fbmiel','Fromage blanc et miel','col',1,'fblanc:150,miel:10','Rien à cuire.'],
+['bananechoco','Banane et carré de chocolat','col',1,'banane:120,choco:10','Rien à cuire.']
+
 ].map(([id,n,ty,t,ing,st])=>({id,n,ty,t,st,ing:ing.split(',').map(x=>{const[k,g]=x.split(':');return[k,+g]})}));
 const RB=Object.fromEntries(R.map(r=>[r.id,r]));
 
@@ -728,6 +710,12 @@ for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','spor
   save();renderBesoins();renderPas();renderPlan();renderCourses();renderDefis();
 });
 $('#pdate').value=today();
+S.indispo=S.indispo.filter(k=>I[k]);
+for(const k in S.coches)if(!I[k])delete S.coches[k];
+if(S.plan&&S.plan.some(j=>Object.values(j).some(id=>id&&!RB[id]))){
+  const ban=interdits(),compte={};
+  S.plan.forEach(j=>SLOTS.forEach(([s,,,ty])=>{if(j[s]&&!RB[j[s]])j[s]=choisir(ty,ban,compte,Object.values(j))}));save();
+}
 window.onMaj=v=>{$('#majtxt').textContent=`La version 1.${v} est disponible.`;$('#maj').classList.add('on')};
 window.onMajEtat=e=>{const t=$('#majtxt');
   if(e.etat==='telechargement')t.textContent=`Téléchargement… ${e.pc>=0?e.pc+' %':''}`;
