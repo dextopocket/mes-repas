@@ -1307,6 +1307,7 @@ function renderTest(){
   document.body.classList.add('mode-test');
   const s=stats(),B=(x,t,c='alt')=>`<button class="btn ${c}" data-act="t" data-x="${x}">${t}</button>`;
   el.innerHTML=`<p class="small" style="margin:0 0 8px">Mode test actif. Niveau ${s.niv+1}, rang ${rangDe(s.niv)}, ${fr(S.inv.cristaux)} cristaux.</p>
+<button class="btn reclame" style="width:100%;margin-bottom:12px" data-act="t" data-x="maxi">Tout débloquer</button>
 <span class="slot">Pas du jour</span><div class="tgrid">${B('pas:0','0 pas')}${B('pas:half','Moitié de l’objectif')}${B('pas:1','Objectif atteint')}${B('pas:1.25','Surcharge I')}${B('pas:1.5','Surcharge II')}${B('pas:2','Limite brisée')}</div>
 <label>Ou un nombre précis<input id="tpas" type="number" inputmode="numeric" placeholder="ex. 12000" value="${S.pasTest??''}"></label>
 <span class="slot">Expérience et grade</span><div class="tgrid">${B('xp:100','+100 EXP')}${B('xp:1000','+1 000 EXP')}${B('niv:1','+1 niveau')}${['R','E','D','C','B','A','S'].map((l,i)=>B('rang:'+i,'Aller au grade '+l)).join('')}</div>
@@ -1327,6 +1328,16 @@ function actionTest(x){
   else if(k==='histvide'){S.hist={};S.reclame={};S.manges={}}
   else if(k==='evt')S.eph.forcer=true;
   else if(k==='evtreset'){S.eph={};ephInit();S.eph.forcer=true;Object.keys(S.reclame).filter(x=>/^(v|e):/.test(x)).forEach(x=>delete S.reclame[x])}
+  else if(k==='maxi'){
+    const s0=stats();S.xpTest=(S.xpTest||0)+Math.max(0,PALIERS[59]-s0.xp)+1; // niveau 60
+    S.inv.own=Object.keys(ITEMS);S.inv.cristaux+=10000;['commun','rare','epique','legendaire'].forEach(t=>S.inv.coffres[t]+=3);S.inv.elixirs.mineur+=3;S.inv.elixirs.majeur+=3;
+    S.talents=Object.fromEntries(TALENTS.map(t=>[t[0],t[3]]));
+    S.passifs=Object.fromEntries(PASSIFS.map(p=>[p[0],1]));
+    EXPLOITS.forEach(e=>S.reclame['x:'+e[0]]=0);
+    S.eph.bossTypes=Object.fromEntries(BOSS.map(b=>[b[0],1]));Object.assign(S.eph.stats,{monstres:250,boss:50,enigmes:250});
+    S.flags=Object.assign(S.flags||{},{nuit:1,maxCr:99999});S.collec=S.collec||{};COLLEC.forEach(b=>S.collec[b.id]=S.collec[b.id]||journee().cle);
+    S.nivVu=null;S.stadeVu=null;S.badgesVus=null;
+    setTimeout(()=>toast('TOUT EST DÉBLOQUÉ','Niveau 60, objets, talents, badges, exploits'),300)}
   else if(k==='cr')S.inv.cristaux+= +v;
   else if(k==='coffres')['commun','rare','epique','legendaire'].forEach(t=>S.inv.coffres[t]++);
   else if(k==='elix'){S.inv.elixirs.mineur++;S.inv.elixirs.majeur++}
