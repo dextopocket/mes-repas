@@ -22,6 +22,10 @@ android {
     }
     buildTypes {
         debug { if (System.getenv('KS_PASS')) signingConfig signingConfigs.fixe }
+        release {
+            minifyEnabled false
+            if (System.getenv('KS_PASS')) signingConfig signingConfigs.fixe
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

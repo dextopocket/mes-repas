@@ -22,10 +22,10 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: |
           if [ -z "$KS_PASS" ]; then echo "::warning::Secret KS_PASS absent : APK compilée mais pas publiée"; echo "PUBLIER=non" >> $GITHUB_ENV; else echo "PUBLIER=oui" >> $GITHUB_ENV; fi
-      - run: gradle assembleDebug --no-daemon
+      - run: gradle assembleRelease --no-daemon
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
-      - run: cp app/build/outputs/apk/debug/app-debug.apk MesRepas.apk
+      - run: cp app/build/outputs/apk/release/app-release.apk MesRepas.apk
       - uses: softprops/action-gh-release@v2
         if: env.PUBLIER == 'oui'
         with:

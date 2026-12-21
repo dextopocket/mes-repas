@@ -5,14 +5,9 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.Settings;
-import androidx.core.content.FileProvider;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Scanner;
@@ -59,45 +54,13 @@ final class MiseAJour {
         return null;
     }
 
+    /** Ouvre le téléchargement de la nouvelle version dans le navigateur : Android gère l'installation. */
     static void installer(Activity a, String url, Rappel r) {
-        if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
-            r.etat("{\"etat\":\"autorisation\"}");
-            a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:" + a.getPackageName())));
-            return;
+        try {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            r.etat("{\"etat\":\"navigateur\"}");
+        } catch (Exception e) {
+            r.etat("{\"etat\":\"erreur\"}");
         }
-        new Thread(() -> {
-            try {
-                File f = new File(a.getCacheDir(), "MesRepas.apk");
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(10000);
-                int code = c.getResponseCode();
-                for (int i = 0; i < 5 && code / 100 == 3; i++) { // redirection vers un autre serveur
-                    c = (HttpURLConnection) new URL(c.getHeaderField("Location")).openConnection();
-                    code = c.getResponseCode();
-                }
-                long total = c.getContentLengthLong(), lu = 0;
-                int dernier = -1;
-                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
-                    byte[] buf = new byte[32768];
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        out.write(buf, 0, n);
-                        lu += n;
-                        int pc = total > 0 ? (int) (lu * 100 / total) : -1;
-                        if (pc != dernier && pc % 5 == 0) { dernier = pc; r.etat("{\"etat\":\"telechargement\",\"pc\":" + pc + "}"); }
-                    }
-                }
-                Uri u = FileProvider.getUriForFile(a, "fr.adrien.mesrepas.fichiers", f);
-                Intent i = new Intent(Intent.ACTION_VIEW);
-                i.setDataAndType(u, "application/vnd.android.package-archive");
-                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                r.etat("{\"etat\":\"installation\"}");
-                a.startActivity(i);
-            } catch (Exception e) {
-                r.etat("{\"etat\":\"erreur\"}");
-            }
-        }).start();
     }
 }

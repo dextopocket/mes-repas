@@ -1314,6 +1314,7 @@ window.onMajEtat=e=>{const t=$('#majtxt');
   if(e.etat==='telechargement')t.textContent=`Téléchargement… ${e.pc>=0?e.pc+' %':''}`;
   else if(e.etat==='autorisation')t.textContent='Autorise « Mes repas » à installer des applis, puis reviens et appuie à nouveau.';
   else if(e.etat==='installation')t.textContent='Confirme l\'installation.';
+  else if(e.etat==='navigateur')t.textContent='Le téléchargement s\'ouvre dans ton navigateur : ouvre le fichier MesRepas.apk pour installer.';
   else t.textContent='Échec du téléchargement. Vérifie ta connexion et réessaie.'};
 if(A&&A.version)$('#version').textContent='Version 1.'+A.version();
 S.jour=journee().jour;
