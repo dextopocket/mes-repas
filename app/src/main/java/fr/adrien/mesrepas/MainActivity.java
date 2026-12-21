@@ -82,6 +82,10 @@ public class MainActivity extends Activity implements SensorEventListener {
                     requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, 1);
             });
         }
+        @JavascriptInterface public String pasEntre(String a, String b) {
+            try { return String.valueOf(StepStore.entre(MainActivity.this, Long.parseLong(a), Long.parseLong(b))); }
+            catch (NumberFormatException e) { return "0"; }
+        }
         @JavascriptInterface public String pasDepuis(String ms) {
             try { return String.valueOf(StepStore.depuis(MainActivity.this, Long.parseLong(ms))); }
             catch (NumberFormatException e) { return "0"; }

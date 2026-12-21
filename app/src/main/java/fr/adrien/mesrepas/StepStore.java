@@ -8,7 +8,7 @@ import java.util.List;
 /** Garde des relevés (heure, compteur) du capteur de pas pour calculer les pas sur une période. */
 final class StepStore {
     private static final String PREFS = "pas";
-    private static final long GARDER_MS = 3L * 24 * 3600 * 1000;
+    private static final long GARDER_MS = 15L * 24 * 3600 * 1000;
     private static final long ECART_MS = 10L * 60 * 1000;
 
     static synchronized void enregistrer(Context c, long compteur) {
@@ -36,6 +36,11 @@ final class StepStore {
             total += d;
         }
         return Math.round(total);
+    }
+
+    /** Pas faits entre deux instants (ms). */
+    static synchronized long entre(Context c, long debut, long fin) {
+        return Math.max(0, depuis(c, debut) - depuis(c, fin));
     }
 
     private static List<long[]> lire(Context c) {
