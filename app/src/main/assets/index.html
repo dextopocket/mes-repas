@@ -466,6 +466,36 @@ nav button[hidden]{display:none!important}
 .pa-b{display:grid;place-items:center;height:40px;font:700 16px "Chakra Petch";color:#3ddc97;border:1px solid rgba(61,220,151,.4);background:rgba(61,220,151,.06)}
 .pa.ok .pa-b{background:rgba(61,220,151,.18);box-shadow:0 0 14px rgba(61,220,151,.4)}
 #energie.surch i{background:linear-gradient(100deg,#ff4d6d,#ff9f1c,#ffcc4d);box-shadow:0 0 14px #ff4d6d;animation:brillance 1s infinite}
+
+.vues{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:12px;border:1px solid var(--line)}
+.vues button{min-height:44px;background:rgba(13,24,46,.8);border:0;color:var(--mute);font:700 15px "Chakra Petch"}
+.vues button.on{background:var(--grad);color:#04101f}
+.pt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:4px;background:#ff4d6d;color:#fff;border-radius:11px;font-size:12px;animation:brillance 1.4s infinite}
+nav button[data-pts]:not([data-pts=""])::before{content:attr(data-pts);position:absolute;margin:-4px 0 0 26px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff4d6d;color:#fff;font:700 11px/18px "Chakra Petch";box-shadow:0 0 10px #ff4d6d}
+nav button{position:relative}
+.talhead{display:grid;gap:10px}
+.branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.branches button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;min-height:44px;background:rgba(13,24,46,.8);border:1px solid var(--b);color:var(--ink)}
+.branches b{font:700 14px "Chakra Petch";color:var(--b)}.branches span{font-size:11px;color:var(--mute)}.branches em{font-style:normal;font:700 12px "Chakra Petch"}
+.branches button.on{background:var(--b)}.branches button.on b,.branches button.on span,.branches button.on em{color:#04101f}
+.arbre{position:relative;padding-left:14px}
+.arbre::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--b),transparent);opacity:.6}
+.palier{position:relative;margin-bottom:14px}
+.palier::before{content:"";position:absolute;left:-14px;top:6px;width:10px;height:10px;transform:rotate(45deg);background:var(--b);box-shadow:0 0 10px var(--b)}
+.palier.ferme::before{background:#24334f;box-shadow:none}
+.pl{display:block;font:700 12px "Chakra Petch";letter-spacing:.6px;color:var(--b);margin-bottom:6px}.palier.ferme .pl{color:var(--mute)}
+.noeuds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.noeud{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px;min-height:44px;background:rgba(6,12,26,.8);border:1px solid color-mix(in srgb,var(--b) 35%,transparent);color:var(--ink);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.noeud svg{width:22px;height:22px;fill:none;stroke:var(--b);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.noeud b{font-size:14px;line-height:1.2}.noeud .eff{font-size:12px;color:var(--mute);line-height:1.3}
+.noeud .rang{margin-top:auto;font:700 13px "Chakra Petch";color:var(--b)}
+.noeud:not(:disabled){box-shadow:0 0 0 1px var(--b),0 0 16px color-mix(in srgb,var(--b) 35%,transparent);animation:appelT 1.6s ease-in-out infinite}
+@keyframes appelT{50%{box-shadow:0 0 0 1px var(--b),0 0 26px color-mix(in srgb,var(--b) 60%,transparent)}}
+.noeud.pris{background:linear-gradient(160deg,color-mix(in srgb,var(--b) 22%,transparent),rgba(6,12,26,.85))}
+.noeud.max{border-color:var(--b)}.noeud.max .rang{color:#fff}
+.noeud.ultime{grid-column:1/-1}
+.palier.ferme .noeud{opacity:.45}
+.esq{margin-top:6px;width:100%;font-size:14px;min-height:40px}
 @media(max-width:380px){#avhaut{width:100px;height:158px}}
 .av-pan{transform-box:fill-box;transform-origin:50% 0;animation:balance 2.6s ease-in-out infinite alternate}
 .av-trainee{animation:trainee 1.4s ease-in-out infinite}@keyframes trainee{50%{opacity:.2}}
@@ -641,32 +671,19 @@ function renderPas(){
 /* ---------- Défis ---------- */
 const VOYAGE=[['Paris',0],['Reims',145],['Strasbourg',350],['Lyon',490],['Marseille',315],['Montpellier',170],['Toulouse',245],['Bordeaux',245],['Nantes',345],['Rennes',110],['Paris',350]];
 const TITRES=['Novice','Apprenti','Aventurier','Guerrier','Chevalier','Champion','Maître','Héros','Légende','Mythe','Éveillé'];
-function defiDuJour(){
-  const j=journee(),obj=S.profil.pas,t=o=>j.debut+j.span*o,now=Date.now(),cap=capteur();
-  const n=pasDuJour().n??0,rec=Math.max(0,...Object.values(S.hist).slice(-7).map(x=>x[0]));
-  const L=[
-    cap&&{id:'matin',txt:`Fais ${fr(Math.round(obj*.3/100)*100)} pas avant le Repas 1 (vers ${heure(j,.33)})`,but:Math.round(obj*.3/100)*100,val:()=>entre(j.debut,Math.min(now,t(.33))),fin:t(.33)},
-    cap&&{id:'moitie',txt:`Atteins la moitié de ton objectif avant la collation (vers ${heure(j,.55)})`,but:Math.round(obj/2),val:()=>entre(j.debut,Math.min(now,t(.55))),fin:t(.55)},
-    cap&&{id:'nuit',txt:`Fais 2 000 pas entre la collation et le Repas 2`,but:2000,val:()=>now<t(.55)?0:entre(t(.55),Math.min(now,t(.75))),fin:t(.75)},
-    cap&&{id:'digest',txt:`Marche 1 500 pas dans l'heure qui suit le Repas 2`,but:1500,val:()=>now<t(.75)?0:entre(t(.75),Math.min(now,t(.75)+36e5)),fin:t(.75)+36e5},
-    {id:'bonus',txt:`Dépasse ton objectif de 15 % (${fr(Math.round(obj*1.15))} pas)`,but:Math.round(obj*1.15),val:()=>n,fin:t(1)},
-    rec>0&&{id:'record',txt:`Bats ton meilleur jour de la semaine (${fr(rec)} pas)`,but:rec+1,val:()=>n,fin:t(1)}
-  ].filter(Boolean);
-  const seed=[...j.cle].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),d=L[seed%L.length],v=d.val()||0;
-  return{...d,v,fait:v>=d.but||!!S.defis[j.cle],rate:v<d.but&&now>d.fin&&!S.defis[j.cle]};
-}
 function stats(){
   const j=journee(),p=pasDuJour(),obj=S.profil.pas,today=p.n??0;
   const jours=Object.entries(S.hist).filter(([k])=>k!==j.cle);
   const total=jours.reduce((a,[,x])=>a+x[0],0)+today;
   let serie=0;const d=new Date(j.debut);
-  for(;;){d.setDate(d.getDate()-1);const h=S.hist[cle(d.getTime())];if(h&&h[0]>=h[1])serie++;else break}
+  let joker=rg('a_souffle')>0;
+  for(;;){d.setDate(d.getDate()-1);const h=S.hist[cle(d.getTime())];if(h&&h[0]>=h[1])serie++;else if(joker&&h){joker=false}else break}
   if(today>=obj)serie++;
   let meill=0,cur=0;Object.keys(S.hist).sort().forEach(k=>{const h=S.hist[k];cur=h[0]>=h[1]?cur+1:0;meill=Math.max(meill,cur)});meill=Math.max(meill,serie);
   const maxJour=Math.max(today,...jours.map(([,x])=>x[0]),0),nbDefis=Object.keys(S.reclame||{}).filter(k=>k.startsWith('q:')).length+Object.keys(S.defis||{}).length;
   const repas=Object.values(S.manges||{}).reduce((a,m)=>a+Object.keys(m).length,0),maxRatio=Math.max(today/(obj||1),...jours.map(([,x])=>x[0]/(x[1]||1)),0);
   const reussis=jours.filter(([,x])=>x[0]>=x[1]).length+(today>=obj?1:0);
-  const xpRec=Object.entries(S.reclame||{}).reduce((a,[k,v])=>a+(k.startsWith('q:')?(v===1||v===true?100:+v||0):k.startsWith('w:')||k.startsWith('c:')||k.startsWith('x:')||k.startsWith('s:')?(+v>1?+v:0):0),0);
+  const xpRec=Object.entries(S.reclame||{}).reduce((a,[k,v])=>a+(k.startsWith('q:')?(v===1||v===true?100:+v||0):k.startsWith('w:')||k.startsWith('c:')||k.startsWith('x:')||k.startsWith('s:')||k.startsWith('m:')?(+v>1?+v:0):0),0);
   const xp=Math.floor(total/100)+Object.keys(S.defis||{}).length*100+reussis*50+xpRec;
   let niv=0;while(xp>=PALIERS[niv+1])niv++;
   const bas=PALIERS[niv],haut=PALIERS[niv+1];
@@ -703,9 +720,9 @@ function renderDefis(){
 <div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
 <div class="card quete"><span class="slot">[ QUÊTES DU JOUR ]</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
 <p class="small" style="margin:6px 0 0">Chaque quête : +100 EXP et +20 ◆. Combo : +25 puis +50 EXP. Les 3 : journée parfaite, +150 EXP et un coffre.</p>
-${Q.map(q=>`<div class="q ${q.pris?'prise':''} ${q.principale?'princ':''}"><p>${q.txt}</p><div class="bar"><span>${q.pris?'Réclamée':q.fait?'Accomplie':q.rate?'Échouée':'En cours'}</span><i><em style="width:${Math.min(100,q.v/q.but*100)}%;${q.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(q.v,q.but))} / ${fr(q.but)}</span></div>${q.fait&&!q.pris?`<button class="btn reclame" data-act="reclamer" data-c="${q.c}">Réclamer la récompense</button>`:''}</div>`).join('')}</div>
+${Q.map(q=>`<div class="q ${q.pris?'prise':''} ${q.principale?'princ':''}"><p>${q.txt}</p><div class="bar"><span>${q.pris?'Réclamée':q.fait?'Accomplie':q.rate?'Échouée':'En cours'}</span><i><em style="width:${Math.min(100,q.v/q.but*100)}%;${q.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(q.v,q.but))} / ${fr(q.but)}</span></div>${q.fait&&!q.pris?`<button class="btn reclame" data-act="reclamer" data-c="${q.c}">Réclamer la récompense</button>`:''}${rg('b_esquive')&&!q.principale&&!q.pris&&!q.fait&&!(S.relance||{})[j.cle]?`<button class="btn alt esq" data-act="esquive" data-id="${q.id}">Esquive : relancer cette quête</button>`:''}</div>`).join('')}</div>
 <div class="card surcharge"><span class="slot">[ SURCHARGE ] · dépasse ton objectif pour gagner plus</span>
-${surcharges().map(x=>`<div class="sc ${x.ok?'ok':''} ${x.pris?'prise':''}"><div class="sc-t"><b>${x.nom}</b><span>${Math.round(x.p*100)} % · ${fr(x.but)} pas</span></div><div class="bar"><i><em style="width:${Math.min(100,x.v/x.but*100)}%"></em></i><span>+${x.xp} EXP${x.el?' · '+ELIXIRS[x.el][0]:''}${x.cf?' · coffre rare':''}</span></div>${x.ok&&!x.pris?`<button class="btn reclame" data-act="surch" data-c="${x.c}">Libérer la ${x.nom}</button>`:''}</div>`).join('')}
+${surcharges().map(x=>`<div class="sc ${x.ok?'ok':''} ${x.pris?'prise':''}"><div class="sc-t"><b>${x.nom}</b><span>${Math.round(x.p*100)} % · ${fr(x.but)} pas</span></div><div class="bar"><i><em style="width:${Math.min(100,x.v/x.but*100)}%"></em></i><span>+${x.xp} EXP${x.el?' · '+ELIXIRS[x.el][0]:''}${x.cf?' · coffre '+RARETES[x.cf][0].toLowerCase():''}</span></div>${x.ok&&!x.pris?`<button class="btn reclame" data-act="surch" data-c="${x.c}">Libérer la ${x.nom}</button>`:''}</div>`).join('')}
 ${(S.inv.elixirs.mineur||S.inv.elixirs.majeur)?`<div class="elix">${Object.keys(ELIXIRS).filter(t=>S.inv.elixirs[t]>0).map(t=>`<button class="btn alt" data-act="boire" data-t="${t}">Boire ${ELIXIRS[t][0].toLowerCase()} (${fmtM(ELIXIRS[t][1])}, 24 h) · ${S.inv.elixirs[t]}</button>`).join('')}</div>`:''}</div>
 <div class="card passifs"><span class="slot">[ COMPÉTENCES PASSIVES ] · bonus permanents sur l'EXP des quêtes, de la Surcharge et des journées parfaites</span>
 ${PASSIFS.map(([id,n,t,d,b])=>{const ok=!!(S.passifs||{})[id];return`<div class="pa ${ok?'ok':''}"><span class="pa-b">+${Math.round(b*100)} %</span><div><b>${n}</b><span class="small">${ok?'Débloquée':d}</span></div></div>`}).join('')}</div>
@@ -732,7 +749,7 @@ const PALIERS=[0];for(let n=1;n<300;n++)PALIERS.push(PALIERS[n-1]+Math.round((10
 const RANG_NIV=[1,5,10,20,35,50]; // niveau d'accès aux rangs E, D, C, B, A, S
 const LETTRES=['E','D','C','B','A','S'];
 const rangDe=niv=>LETTRES[stadeDe(niv)];
-function multSerie(serie){return serie>=14?2:serie>=7?1.5:serie>=3?1.2:1}
+function multSerie(serie){const e=rg('a_endu'),m=serie>=14-e?2:serie>=7-e?1.5:serie>=3-e?1.2:1;return m>1?m+.1*rg('a_rage'):1}
 function joursParfaits(){ // série de journées où les 3 quêtes ont été réclamées
   const j=journee(),d=new Date(j.debut);let n=S.reclame['c:'+j.cle]?1:0;
   for(;;){d.setDate(d.getDate()-1);if(S.reclame['c:'+cle(d.getTime())])n++;else break}
@@ -789,28 +806,92 @@ function bonusPassif(s){ // les compétences débloquées le restent pour toujou
 }
 const ELIXIRS={mineur:['Élixir mineur',1.5,'#3ad7ff'],majeur:['Élixir majeur',2,'#ff4d8d']};
 function boostActif(){const b=S.boost;return b&&b.fin>Date.now()?b:null}
-function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s))*(b?b.m:1)}
+function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s)+.05*rg('c_erud')+.1*rg('c_sagesse'))*(b?b.m:1)}
 const fmtM=m=>'×'+String(Math.round(m*100)/100).replace('.',',');
 function boire(t){
   if(!(S.inv.elixirs&&S.inv.elixirs[t]>0))return;
   S.inv.elixirs[t]--;const b=boostActif(),m=ELIXIRS[t][1];
-  S.boost={m:Math.max(m,b?b.m:1),fin:(b?Math.max(b.fin,Date.now()):Date.now())+864e5};save();
-  toast('ÉLIXIR ACTIVÉ !',`EXP ${fmtM(S.boost.m)} sur les quêtes pendant 24 h`);renderDefis();renderHeros();renderSommet();
+  S.boost={m:Math.max(m,b?b.m:1),fin:(b?Math.max(b.fin,Date.now()):Date.now())+864e5+rg('c_alchimie')*216e5};save();
+  toast('ÉLIXIR ACTIVÉ !',`EXP ${fmtM(S.boost.m)} sur les quêtes pendant ${24+6*rg('c_alchimie')} h`);renderDefis();renderHeros();renderSommet();
 }
 const SURCH=[ // [palier, nom, EXP, élixir, coffre]
   [1.25,'Surcharge I',60,null,null],[1.5,'Surcharge II',120,'mineur',null],[2,'Limite brisée',300,'majeur','rare']
 ];
 function surcharges(){
   const j=journee(),n=pasDuJour().n??0,o=S.profil.pas||1;
-  return SURCH.map(([p,nom,xp,el,cf],i)=>({i:i+1,p,nom,xp,el,cf,but:Math.round(o*p),v:n,ok:n>=o*p,c:'s:'+j.cle+':'+(i+1),pris:!!S.reclame['s:'+j.cle+':'+(i+1)]}));
+  return SURCH.map(([p0,nom,xp,el,cf],i)=>{const p=p0-.05*rg('a_seuil'),cfx=cf&&rg('a_titan')?'epique':cf;return({i:i+1,p,nom,xp:Math.round(xp*(1+.05*rg('a_foulee')+.5*rg('a_titan'))),el,cf:cfx,but:Math.round(o*p),v:n,ok:n>=o*p,c:'s:'+j.cle+':'+(i+1),pris:!!S.reclame['s:'+j.cle+':'+(i+1)]})});
 }
 function reclamerSurcharge(c){
   const x=surcharges().find(z=>z.c===c);if(!x||!x.ok||x.pris)return;
   const m=multTotal(stats()),xp=Math.round(x.xp*m);S.reclame[c]=xp;
   S.inv.elixirs=S.inv.elixirs||{mineur:0,majeur:0};if(x.el)S.inv.elixirs[x.el]++;if(x.cf)S.inv.coffres[x.cf]++;
   save();if(x.i===3)confettis();
-  toast(x.nom.toUpperCase()+' !',[`+${xp} EXP`,x.el&&ELIXIRS[x.el][0],x.cf&&'coffre rare'].filter(Boolean).join(' · '));
+  toast(x.nom.toUpperCase()+' !',[`+${xp} EXP`,x.el&&ELIXIRS[x.el][0],x.cf&&('coffre '+RARETES[x.cf][0].toLowerCase())].filter(Boolean).join(' · '));
   renderDefis();renderHeros();renderSommet();
+}
+/* ---------- Arbre de talents ---------- */
+const BRANCHES={
+  corps:['Endurance et force','#ff5a3d'],
+  tech:['Agilité et finesse','#3ddc97'],
+  esprit:['Connaissance et expérience','#b46bff']
+};
+const PALIER_REQ=[0,3,5,8,10]; // points à investir dans la branche pour ouvrir chaque palier
+const TALENTS=[ // [id, branche, palier (0-4), rangs max, nom, effet par rang]
+  ['a_foulee','corps',0,3,'Foulée puissante','+5 % d’EXP sur la Surcharge par rang'],
+  ['a_robuste','corps',0,2,'Robustesse','+10 % d’EXP sur la quête principale par rang'],
+  ['a_souffle','corps',1,1,'Second souffle','Un jour manqué ne casse pas ta série (une fois par série)'],
+  ['a_seuil','corps',1,2,'Seuil abaissé','Paliers de Surcharge 5 points plus bas par rang (125 % → 120 %…)'],
+  ['a_rage','corps',2,3,'Rage du guerrier','Bonus de série +0,1 par rang'],
+  ['a_endu','corps',3,2,'Endurance infinie','Les paliers du bonus de série arrivent 1 jour plus tôt par rang'],
+  ['a_titan','corps',4,1,'Corps du titan','Surcharge +50 % d’EXP, « Limite brisée » donne un coffre épique'],
+  ['b_leger','tech',0,3,'Pas léger','+10 % d’EXP sur les quêtes secondaires par rang'],
+  ['b_chaine','tech',0,2,'Enchaînement','Combos +25 EXP par rang'],
+  ['b_esquive','tech',1,1,'Esquive','Relance une quête secondaire une fois par jour'],
+  ['b_precis','tech',1,2,'Précision','Quêtes horaires 10 % plus faciles par rang'],
+  ['b_sabre','tech',2,2,'Discipline du sabre','+10 EXP par repas coché « Mangé », par rang'],
+  ['b_voie','tech',3,1,'Quatrième voie','Une 4ᵉ quête chaque jour (la journée parfaite demande les 4)'],
+  ['b_maitrise','tech',4,1,'Maîtrise absolue','Journée parfaite : EXP doublée et coffre rare en plus'],
+  ['c_erud','esprit',0,3,'Érudition','+5 % sur toute l’EXP réclamée par rang'],
+  ['c_avarice','esprit',0,2,'Avarice','+5 cristaux par quête par rang'],
+  ['c_alchimie','esprit',1,2,'Alchimie','Les élixirs durent 6 h de plus par rang'],
+  ['c_oeil','esprit',1,2,'Œil du chercheur','10 % de chance par rang qu’un coffre monte d’une rareté'],
+  ['c_marchand','esprit',2,2,'Marchand','Boutique 10 % moins chère par rang'],
+  ['c_sagesse','esprit',3,2,'Sagesse ancienne','+10 % sur toute l’EXP réclamée par rang'],
+  ['c_omni','esprit',4,1,'Omniscience','Journée parfaite : 1 chance sur 3 de gagner un élixir mineur']
+];
+const TAL=Object.fromEntries(TALENTS.map(t=>[t[0],t]));
+const rg=id=>(S.talents&&S.talents[id])||0;
+const ptsBranche=b=>TALENTS.filter(t=>t[1]===b).reduce((a,t)=>a+rg(t[0]),0);
+const ptsDepenses=()=>TALENTS.reduce((a,t)=>a+rg(t[0]),0);
+const ptsDispo=s=>Math.max(0,(s||stats()).niv-ptsDepenses());
+function peutMonter(id,s){const[,b,p,max]=TAL[id];return rg(id)<max&&ptsBranche(b)>=PALIER_REQ[p]&&ptsDispo(s)>0}
+function monter(id){
+  const s=stats();if(!peutMonter(id,s))return;
+  S.talents=S.talents||{};S.talents[id]=rg(id)+1;save();
+  toast('TALENT AMÉLIORÉ',`${TAL[id][4]} ${rg(id)}/${TAL[id][3]}`);renderHeros();renderDefis();renderSommet();
+}
+const prixReset=()=>(S.resets||0)===0?0:150*(S.resets||0);
+function reinitialiser(){
+  const p=prixReset();if(S.inv.cristaux<p){toast('CRISTAUX INSUFFISANTS',`Il te faut ${p} ◆`);return}
+  S.inv.cristaux-=p;S.talents={};S.resets=(S.resets||0)+1;save();toast('TALENTS RÉINITIALISÉS',p?`-${p} ◆`:'La première est offerte');renderHeros();renderDefis();renderSommet();
+}
+const ICONES_B={
+  corps:'<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z"/>',
+  tech:'<path d="M4 20L20 4M14 4h6v6M4 14l6 6"/>',
+  esprit:'<circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/>'
+};
+function renderTalents(){
+  const s=stats(),dispo=ptsDispo(s),b=S.brancheT||'corps',[nb,coul]=BRANCHES[b],pb=ptsBranche(b);
+  let h=`<div class="card talhead"><div><span class="slot">[ ARBRE DE TALENTS ]</span><h3 style="font-size:22px;margin:4px 0">${dispo} point${dispo>1?'s':''} à placer</h3><p class="small" style="margin:0">1 point par niveau. ${ptsDepenses()} placé${ptsDepenses()>1?'s':''} sur 40 possibles. Choisis bien : tu ne pourras pas tout prendre avant longtemps.</p></div>
+<button class="btn alt" data-act="reset">${prixReset()?`Réinitialiser (${prixReset()} ◆)`:'Réinitialiser (offert)'}</button></div>
+<div class="branches">${Object.entries(BRANCHES).map(([k,[n,c]])=>`<button class="${b===k?'on':''}" style="--b:${c}" data-act="branche" data-k="${k}"><b>${n.split(' et ')[0]}</b><span>${n.includes(' et ')?'et '+n.split(' et ')[1]:''}</span><em>${ptsBranche(k)} pts</em></button>`).join('')}</div>
+<div class="arbre" style="--b:${coul}">`;
+  for(let p=0;p<5;p++){
+    const ouvert=pb>=PALIER_REQ[p],L=TALENTS.filter(t=>t[1]===b&&t[2]===p);
+    h+=`<div class="palier ${ouvert?'':'ferme'}"><span class="pl">${p===4?'Ultime':'Palier '+(p+1)}${ouvert?'':` · ${PALIER_REQ[p]} points dans la branche`}</span><div class="noeuds">${L.map(([id,,,max,n,eff])=>{const r=rg(id),ok=peutMonter(id,s);
+      return`<button class="noeud ${r?'pris':''} ${r===max?'max':''} ${p===4?'ultime':''}" ${ok?`data-act="talent" data-k="${id}"`:'disabled'}><svg viewBox="0 0 24 24">${ICONES_B[b]}</svg><b>${n}</b><span class="eff">${eff}</span><span class="rang">${r} / ${max}${ok?' · +':''}</span></button>`}).join('')}</div></div>`;
+  }
+  return h+`</div>`;
 }
 /* ---------- Avatar (style animé, original) ---------- */
 const FORMES=[ // [nom, haut, pantalon, cheveux, yeux, manteau, cape, métal, aura]
@@ -946,6 +1027,7 @@ function initInv(){
 function tirer(tier){
   const T={commun:[70,25,5,0],rare:[30,50,17,3],epique:[0,40,45,15],legendaire:[0,0,50,50]}[tier],ks=['commun','rare','epique','legendaire'];
   let x=Math.random()*100,r=0;while(r<3&&x>=T[r]){x-=T[r];r++}
+  if(r<3&&Math.random()<.1*rg('c_oeil'))r++;
   for(const d of[0,1,-1,2,-2,3,-3]){const rr=ks[r+d];if(!rr)continue;const l=Object.keys(ITEMS).filter(k=>ITEMS[k].r===rr&&!S.inv.own.includes(k));if(l.length)return l[Math.floor(Math.random()*l.length)]}
   return null;
 }
@@ -976,18 +1058,20 @@ function ouvrirCoffre(tier){
 /* ---------- Quêtes du jour et de la semaine ---------- */
 function quetes(){
   const j=journee(),obj=S.profil.pas,t=o=>j.debut+j.span*o,now=Date.now(),cap=capteur();
-  const n=pasDuJour().n??0,rec=Math.max(0,...Object.values(S.hist).slice(-7).map(x=>x[0])),mg=Object.keys(S.manges[j.cle]||{}).length;
+  const n=pasDuJour().n??0,rec=Math.max(0,...Object.values(S.hist).slice(-7).map(x=>x[0])),mg=Object.keys(S.manges[j.cle]||{}).length,pr=1-.1*rg('b_precis');
   const pool=[
-    cap&&{id:'matin',txt:`Échauffement : ${fr(Math.round(obj*.3/100)*100)} pas avant le Repas 1 (vers ${heure(j,.33)})`,but:Math.round(obj*.3/100)*100,val:()=>entre(j.debut,Math.min(now,t(.33))),fin:t(.33)},
-    cap&&{id:'moitie',txt:`Mi-parcours : la moitié de ton objectif avant la collation (vers ${heure(j,.55)})`,but:Math.round(obj/2),val:()=>entre(j.debut,Math.min(now,t(.55))),fin:t(.55)},
-    cap&&{id:'nuit',txt:`Patrouille de nuit : 2 000 pas entre la collation et le Repas 2`,but:2000,val:()=>now<t(.55)?0:entre(t(.55),Math.min(now,t(.75))),fin:t(.75)},
-    cap&&{id:'digest',txt:`Marche du guerrier : 1 500 pas dans l'heure après le Repas 2`,but:1500,val:()=>now<t(.75)?0:entre(t(.75),Math.min(now,t(.75)+36e5)),fin:t(.75)+36e5},
+    cap&&{id:'matin',txt:`Échauffement : ${fr(Math.round(obj*.3*pr/100)*100)} pas avant le Repas 1 (vers ${heure(j,.33)})`,but:Math.round(obj*.3*pr/100)*100,horaire:1,val:()=>entre(j.debut,Math.min(now,t(.33))),fin:t(.33)},
+    cap&&{id:'moitie',txt:`Mi-parcours : ${fr(Math.round(obj/2*pr))} pas avant la collation (vers ${heure(j,.55)})`,but:Math.round(obj/2*pr),horaire:1,val:()=>entre(j.debut,Math.min(now,t(.55))),fin:t(.55)},
+    cap&&{id:'nuit',txt:`Patrouille de nuit : ${fr(Math.round(2000*pr))} pas entre la collation et le Repas 2`,but:Math.round(2000*pr),horaire:1,val:()=>now<t(.55)?0:entre(t(.55),Math.min(now,t(.75))),fin:t(.75)},
+    cap&&{id:'digest',txt:`Marche du guerrier : ${fr(Math.round(1500*pr))} pas dans l'heure après le Repas 2`,but:Math.round(1500*pr),horaire:1,val:()=>now<t(.75)?0:entre(t(.75),Math.min(now,t(.75)+36e5)),fin:t(.75)+36e5},
     {id:'bonus',txt:`Dépassement : ${fr(Math.round(obj*1.15))} pas (objectif + 15 %)`,but:Math.round(obj*1.15),val:()=>n,fin:t(1)},
     {id:'repas',txt:`Discipline : suis 3 repas de ton plan (bouton « Mangé »)`,but:3,val:()=>mg,fin:t(1)},
     rec>0&&{id:'record',txt:`Rival d'hier : bats ton meilleur jour de la semaine (${fr(rec)} pas)`,but:rec+1,val:()=>n,fin:t(1)}
   ].filter(Boolean);
   let seed=[...j.cle].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const choix=[];
-  while(choix.length<2&&pool.length){choix.push(pool.splice(seed%pool.length,1)[0]);seed=Math.floor(seed/7)+13}
+  const nbSec=rg('b_voie')?3:2;
+  while(choix.length<nbSec&&pool.length){choix.push(pool.splice(seed%pool.length,1)[0]);seed=Math.floor(seed/7)+13}
+  const rel=(S.relance||{})[j.cle];if(rel&&pool.length){const i=choix.findIndex(q=>q.id===rel);if(i>=0)choix[i]=pool[seed%pool.length]}
   const L=[{id:'objectif',txt:`Quête principale : atteins ton objectif de ${fr(obj)} pas`,but:obj,val:()=>n,fin:t(1),principale:1},...choix];
   return L.map(q=>{const v=Math.max(0,q.val()||0),c='q:'+j.cle+':'+q.id;return{...q,v,c,fait:v>=q.but,rate:v<q.but&&now>q.fin,pris:!!S.reclame[c]}});
 }
@@ -1002,26 +1086,30 @@ function reclamer(c){
   if(S.reclame[c])return;
   const st=stats(),m=multTotal(st),j=journee();
   if(c.startsWith('q:')){
-    const deja=Object.keys(S.reclame).filter(k=>k.startsWith('q:'+j.cle+':')).length,combo=[0,25,50][deja]||0,xp=Math.round((100+combo)*m);
-    S.reclame[c]=xp;S.inv.cristaux+=20;
-    toast(deja?`COMBO ×${deja+1} !`:'QUÊTE ACCOMPLIE !',`+${xp} EXP${m>1?` (bonus ${fmtM(m)})`:''} · +20 ◆`);
-    const q=quetes();if(q.every(x=>x.pris)&&!S.reclame['c:'+j.cle]){const b=Math.round(150*m);S.reclame['c:'+j.cle]=b;S.inv.coffres.commun++;S.inv.cristaux+=30;
+    const deja=Object.keys(S.reclame).filter(k=>k.startsWith('q:'+j.cle+':')).length,ch=25*rg('b_chaine'),combo=deja?Math.min(deja,3)*25+ch:0;
+    const princ=c.endsWith(':objectif'),fq=princ?1+.1*rg('a_robuste'):1+.1*rg('b_leger'),xp=Math.round((100+combo)*fq*m),cr=20+5*rg('c_avarice');
+    S.reclame[c]=xp;S.inv.cristaux+=cr;
+    toast(deja?`COMBO ×${deja+1} !`:'QUÊTE ACCOMPLIE !',`+${xp} EXP${m>1?` (bonus ${fmtM(m)})`:''} · +${cr} ◆`);
+    const q=quetes();if(q.every(x=>x.pris)&&!S.reclame['c:'+j.cle]){const b=Math.round(150*m*(rg('b_maitrise')?2:1));S.reclame['c:'+j.cle]=b;S.inv.coffres.commun++;S.inv.cristaux+=30;if(rg('b_maitrise'))S.inv.coffres.rare++;if(rg('c_omni')&&Math.random()<1/3){S.inv.elixirs.mineur++;setTimeout(()=>toast('OMNISCIENCE','Élixir mineur obtenu !'),4200)}
       setTimeout(()=>{confettis();toast('JOURNÉE PARFAITE !',`+${b} EXP · coffre commun · +30 ◆ · série parfaite : ${joursParfaits()} j`)},1900)}}
   else if(c.startsWith('w:')){S.reclame[c]=Math.round(300*m);S.inv.coffres.epique++;S.inv.cristaux+=100;toast('QUÊTE HEBDOMADAIRE !',`+${Math.round(300*m)} EXP · coffre épique · +100 ◆`)}
   save();renderDefis();renderHeros();renderSommet();
 }
 function renderHeros(){
   const el=$('#herosbox');if(!el)return;
+  const vue=S.vueHeros||'equip',pd=ptsDispo();
+  const sw=`<div class="vues"><button class="${vue==='equip'?'on':''}" data-act="vueh" data-k="equip">Équipement</button><button class="${vue==='talents'?'on':''}" data-act="vueh" data-k="talents">Talents${pd?` <span class="pt">${pd}</span>`:''}</button></div>`;
+  if(vue==='talents'){el.innerHTML=sw+renderTalents();return}
   const s=stats(),st=stadeDe(s.niv),cat=S.catHeros||'tenue',eq=S.inv.eq,C=S.inv.coffres;
   const tit=TITRES_SP.find(t=>t[0]===eq.titre);
   let grille='';
   if(cat==='titre')grille=TITRES_SP.map(([k,n,t,cond])=>{const ok=t(s);return`<button class="objet ${ok?'':'verrou'} ${eq.titre===k?'porte':''}" ${ok?`data-act="equip" data-k="${k}"`:'disabled'}><b>« ${n} »</b><span>${ok?(eq.titre===k?'Porté':'Porter'):cond}</span></button>`}).join('');
   else{
     const base=`<button class="objet ${!eq[cat]?'porte':''}" data-act="equip" data-k="" data-cat="${cat}"><div class="icone"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="none" stroke="#8ea6c6" stroke-width="2" stroke-dasharray="3 3"/></svg></div><b>Par défaut</b><span>${!eq[cat]?'Équipé':'Équiper'}</span></button>`;
-    grille=base+Object.keys(ITEMS).filter(k=>ITEMS[k].k===cat).map(k=>{const it=ITEMS[k],R=RARETES[it.r],a=S.inv.own.includes(k),prix=R[2];
+    grille=base+Object.keys(ITEMS).filter(k=>ITEMS[k].k===cat).map(k=>{const it=ITEMS[k],R=RARETES[it.r],a=S.inv.own.includes(k),prix=Math.round(R[2]*(1-.1*rg('c_marchand')));
       return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]}</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':`${prix} ◆`}</span></button>`}).join('');
   }
-  el.innerHTML=`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">[ PERSONNAGE ]</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 10px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p>
+  el.innerHTML=sw+`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">[ PERSONNAGE ]</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 10px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p>
 <div class="cristaux"><svg viewBox="0 0 40 40"><path d="M20,4 L32,16 L20,36 L8,16Z" fill="#3ad7ff"/><path d="M20,4 L26,16 L20,36Z" fill="#9ff3ff"/></svg><b>${fr(S.inv.cristaux)}</b> cristaux</div>${(S.inv.elixirs.mineur||S.inv.elixirs.majeur)?`<div class="cristaux" style="margin-top:6px">Élixirs : ${S.inv.elixirs.mineur} mineur · ${S.inv.elixirs.majeur} majeur</div>`:''}</div></div>
 <div class="card"><span class="slot">[ COFFRES ]</span><div class="coffres">${Object.keys(RARETES).filter(t=>t!=='mythique').map(t=>`<button class="cf" style="--rare:${RARETES[t][1]}" data-act="coffre" data-t="${t}" ${C[t]>0?'':'disabled'}><svg viewBox="0 0 120 100"><path d="M14,40 L106,40 L100,18 Q60,6 20,18Z" fill="#3a2a1a" stroke="currentColor" stroke-width="4"/><rect x="14" y="40" width="92" height="52" fill="#2a1d12" stroke="currentColor" stroke-width="4"/><rect x="52" y="36" width="16" height="18" fill="currentColor"/></svg><b>${C[t]||0}</b><span>${RARETES[t][0]}</span></button>`).join('')}</div>
 <p class="small" style="margin:8px 0 0">Journée parfaite → coffre commun. Quête de la semaine → coffre épique. Tous les 5 niveaux → coffre rare, tous les 10 → épique, nouveau rang → légendaire. Les objets mythiques ne s'obtiennent que par les exploits. Un doublon se transforme en cristaux.</p></div>
@@ -1036,6 +1124,7 @@ function renderSommet(){
   $('#rang .lettre').textContent=rangDe(st.niv);
   $('#rang small').textContent=`Niveau ${st.niv+1} · ${fr(st.xp-st.bas)} / ${fr(st.haut-st.bas)} EXP`;
   $('#rang').style.setProperty('--xp',((st.xp-st.bas)/(st.haut-st.bas)*100)+'%');
+  const pdn=ptsDispo(st),nb=document.querySelector('nav [data-tab=heros]');if(nb)nb.dataset.pts=pdn||'';
   $('#rang b').textContent=(S.profil.nomAv||'Joueur')+' · '+FORMES[stadeDe(st.niv)][0];
   $('#titreH').textContent='« '+(TITRES_SP.find(t=>t[0]===S.inv.eq.titre)||TITRES_SP[0])[1]+' »';
   const sd=stadeDe(st.niv),sig=sd+JSON.stringify(S.inv.eq);if($('#avhaut').dataset.s!==sig){$('#avhaut').innerHTML=avatarSVG(sd,'h');$('#avhaut').dataset.s=sig}
@@ -1167,16 +1256,21 @@ document.addEventListener('click',e=>{
   else if(act==='tab')onglet(a.dataset.t);
   else if(act==='reclamer')reclamer(a.dataset.c);
   else if(act==='exploit')reclamerExploit(a.dataset.id);
+  else if(act==='talent')monter(a.dataset.k);
+  else if(act==='branche'){S.brancheT=a.dataset.k;save();renderHeros()}
+  else if(act==='reset'){if(a.dataset.ok!=='1'){a.dataset.ok='1';a.textContent='Confirmer la réinitialisation ?';return}reinitialiser()}
+  else if(act==='vueh'){S.vueHeros=a.dataset.k;save();renderHeros()}
+  else if(act==='esquive'){S.relance={[journee().cle]:a.dataset.id};save();toast('ESQUIVE !','Nouvelle quête tirée');renderDefis()}
   else if(act==='surch')reclamerSurcharge(a.dataset.c);
   else if(act==='boire')boire(a.dataset.t);
   else if(act==='coffre')ouvrirCoffre(a.dataset.t);
   else if(act==='fermecoffre')$('#coffre').classList.remove('on','ouvert');
   else if(act==='cat'){S.catHeros=a.dataset.k;save();renderHeros()}
   else if(act==='equip'){const k=a.dataset.k;if(!k)delete S.inv.eq[a.dataset.cat];else if(k.startsWith('t_'))S.inv.eq.titre=k;else S.inv.eq[ITEMS[k].k]=k;save();if(a.dataset.ferme)$('#coffre').classList.remove('on','ouvert');renderHeros();renderSommet();renderDefis()}
-  else if(act==='achat'){const k=a.dataset.k,p=RARETES[ITEMS[k].r][2];if(S.inv.cristaux<p){toast('CRISTAUX INSUFFISANTS',`Il te faut ${p} ◆ (tu en as ${S.inv.cristaux})`);return}
+  else if(act==='achat'){const k=a.dataset.k,p=Math.round(RARETES[ITEMS[k].r][2]*(1-.1*rg('c_marchand')));if(S.inv.cristaux<p){toast('CRISTAUX INSUFFISANTS',`Il te faut ${p} ◆ (tu en as ${S.inv.cristaux})`);return}
     if(a.dataset.ok!=='1'){a.dataset.ok='1';a.querySelector('span:last-child').textContent='Confirmer ?';setTimeout(()=>{if(a.isConnected){a.dataset.ok='';renderHeros()}},3000);return}
     S.inv.cristaux-=p;S.inv.own.push(k);S.inv.eq[ITEMS[k].k]=k;save();toast('OBJET ACQUIS !',ITEMS[k].n);renderHeros();renderSommet()}
-  else if(act==='mange'){const k=journee().cle,m=S.manges[k]=S.manges[k]||{};if(m[a.dataset.s])delete m[a.dataset.s];else m[a.dataset.s]=1;save();renderPlan();renderDefis()}
+  else if(act==='mange'){const k=journee().cle,m=S.manges[k]=S.manges[k]||{},mk='m:'+k+':'+a.dataset.s;if(m[a.dataset.s]){delete m[a.dataset.s];delete S.reclame[mk]}else{m[a.dataset.s]=1;if(rg('b_sabre')){S.reclame[mk]=10*rg('b_sabre');toast('DISCIPLINE DU SABRE','+'+10*rg('b_sabre')+' EXP')}}save();renderPlan();renderDefis();renderSommet()}
   else if(act==='maj'){$('#majtxt').textContent='Préparation…';A.installerMaj()}
   else if(act==='apppas'){S.profil.pas=+a.dataset.n;$('#pas').value=S.profil.pas;save();renderBesoins();renderPas();renderPlan();renderCourses();renderDefis()}
   else if(act==='jour'){S.jour=+a.dataset.d;save();renderPlan()}
