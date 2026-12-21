@@ -473,7 +473,7 @@ nav button[hidden]{display:none!important}
 .pa.ok .pa-b{background:rgba(61,220,151,.18);box-shadow:0 0 14px rgba(61,220,151,.4)}
 #energie.surch i{background:linear-gradient(100deg,#ff4d6d,#ff9f1c,#ffcc4d);box-shadow:0 0 14px #ff4d6d;animation:brillance 1s infinite}
 
-.vues{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:12px;border:1px solid var(--line)}
+.vues{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:12px;border:1px solid var(--line)}
 .vues button{min-height:44px;background:rgba(13,24,46,.8);border:0;color:var(--mute);font:700 15px "Chakra Petch"}
 .vues button.on{background:var(--grad);color:#04101f}
 .pt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:4px;background:#ff4d6d;color:#fff;border-radius:11px;font-size:12px;animation:brillance 1.4s infinite}
@@ -568,6 +568,31 @@ nav button.on{color:#eaf8ff;text-shadow:0 0 12px rgba(111,227,255,.9)}
 .perso .grand.portrait,.vitrine .grand.portrait{width:120px;height:120px}
 #avhaut{width:140px;height:140px}
 @media(max-width:380px){#avhaut{width:112px;height:112px}}
+
+.collec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.apercu-c{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.bd .med{width:64px;height:64px}.apercu-c .bd .med{width:54px;height:54px}
+.bd b{font-size:12px;line-height:1.2}.bd span{font-size:10.5px;color:var(--mute);line-height:1.25}
+.bd:not(.ok){opacity:.6}
+.med.ok{filter:drop-shadow(0 0 6px rgba(111,227,255,.35))}
+.med-legendaire.ok,.med-mythique.ok{animation:brillance 2.4s ease-in-out infinite}
+.med-mythique.ok{filter:drop-shadow(0 0 10px #ff4d8d)}
+.bd.neuf .med{animation:pop .7s cubic-bezier(.2,1.6,.4,1) 3}
+
+.portrait .pt-fx.pt-normal{mix-blend-mode:normal}
+.pt-rocs{mix-blend-mode:normal!important}
+.el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
+.el-monte>*{animation:monteEl 3.6s linear infinite}
+@keyframes monteEl{from{transform:translateY(0);opacity:0}20%{opacity:1}to{transform:translateY(-60px);opacity:0}}
+.el-flux{stroke-dasharray:18 10;animation:flux2 2.4s linear infinite}@keyframes flux2{to{stroke-dashoffset:-56}}
+.el-onde{transform-box:fill-box;transform-origin:center;animation:onde2 2.4s ease-out infinite}@keyframes onde2{from{transform:scale(.4);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.el-flamme{transform-box:fill-box;transform-origin:50% 100%;animation:flamme2 .9s ease-in-out infinite alternate}@keyframes flamme2{to{transform:scale(1.08,1.22) skewX(-4deg)}}
+.el-vent{transform-box:fill-box;transform-origin:center;animation:tourne 6s linear infinite}
+.el-rafale path{animation:rafale 1.8s linear infinite}@keyframes rafale{from{transform:translateX(-20px);opacity:0}30%{opacity:.9}to{transform:translateX(130px);opacity:0}}
+.el-rayons{transform-box:fill-box;transform-origin:50% 36%;animation:tourne 24s linear infinite}
+.el-etoile path{animation:scintille 1.6s ease-in-out infinite}
 .av-pan{transform-box:fill-box;transform-origin:50% 0;animation:balance 2.6s ease-in-out infinite alternate}
 .av-trainee{animation:trainee 1.4s ease-in-out infinite}@keyframes trainee{50%{opacity:.2}}
 </style>
@@ -774,6 +799,7 @@ function confettis(){
 }
 function renderDefis(){
   const s=stats(),j=journee(),Q=quetes(),W=semaine();
+  verifierElements(s);verifierBadges(s);
   if(s.today>=s.obj&&s.obj>0&&!S.fete[j.cle]){S.fete={[j.cle]:1};save();confettis()}
   const R=70,C=2*Math.PI*R,pc=Math.min(1,s.today/(s.obj||1));
   const vus=S.badgesVus||[],nouveaux=BADGES.filter(([c,,t])=>t(s)&&!vus.includes(c));
@@ -811,7 +837,7 @@ ${(()=>{const X=exploits(),aff=[...X.filter(x=>x.ok&&!x.pris),...['parfait','que
 <div class="route"><i style="width:${km/etape*100}%"></i></div>
 <p class="small" style="margin-bottom:0">${fr(km,1)} km sur ${fr(etape)} · encore ${fr(etape-km,1)} km, soit environ ${fr(Math.ceil((etape-km)*100000/(S.profil.taille*.415)/1000)*1000)} pas. ${fr(s.km,1)} km parcourus en tout.</p></div>
 <div class="card"><span class="slot">Mes 7 derniers jours</span>${sept.map(([n,v,o])=>`<div class="bar"><span>${n}</span><i><em style="width:${v/mx*100}%;${v>=o?'':'background:var(--mute)'}"></em></i><span>${fr(v)}</span></div>`).join('')}</div>
-<div class="card"><span class="slot">[ HAUTS FAITS ]</span><div class="badges">${BADGES.map(([c,n,t])=>`<div class="${t(s)?'on':''} ${t(s)&&!vus.includes(c)?'neuf':''}"><b>${c}</b><span>${n}</span></div>`).join('')}</div></div>`;
+<div class="card"><span class="slot">[ COLLECTION ] · ${Object.keys(S.collec||{}).length} / ${COLLEC.length} badges</span><div class="collec apercu-c">${COLLEC.filter(b=>(S.collec||{})[b[0]]).slice(-8).map(([id,,gl,nom,r])=>`<div class="bd ok">${medaille(id,gl,r,true)}</div>`).join('')||'<p class="small">Aucun badge pour l’instant : ton premier arrive vite.</p>'}</div><button class="btn alt" style="width:100%;margin-top:8px" data-act="voircollec">Voir toute la collection</button></div>`;
 }
 const DEVISES=['Chaque pas te fait monter de niveau.','Ta seule limite, c’est hier.','Le héros s’entraîne quand personne ne regarde.','Plus fort que ta flemme.','Un repas, une quête, un pas de plus.','Bats celui que tu étais hier.','L’éveil se mérite.'];
 /* ---------- Progression : courbe d'EXP, bonus de série, exploits ---------- */
@@ -1002,24 +1028,98 @@ function auraSVG(t,c,g){ // [derrière, devant]
   }
   return['',''];
 }
+/* ---------- Auras élémentaires (débloquées par le rang) ---------- */
+const ELEMS=[ // [type, nom, niveau, couleur]
+  ['terre','Aura de Terre',5,'#d49a4a'],['eau','Aura d’Eau',10,'#4fc3ff'],['feu','Aura de Feu',20,'#ff7a2a'],
+  ['air','Aura d’Air',35,'#c8fff0'],['lumiere','Aura de Lumière',50,'#fff1b8'],['primordiale','Aura primordiale',75,'#ff8af0']
+];
+function rocsSVG(){return`<g class="el-roc">${[[8,96,7],[110,86,8],[16,56,5],[104,46,6],[28,112,6],[94,110,7],[6,24,4]].map(([x,y,r],i)=>`<g style="animation-delay:${-i*.7}s"><path d="M${x-r},${y} L${x-r/3},${y-r} L${x+r},${y-r/2} L${x+r/2},${y+r*.8} L${x-r/2},${y+r*.7}Z" fill="#5e4026"/><path d="M${x-r/3},${y-r} L${x+r},${y-r/2} L${x},${y}Z" fill="#b07a40"/></g>`).join('')}</g>`}
+function elemSVG(t,g){
+  const P=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const terre=()=>`<ellipse class="ecran" cx="60" cy="122" rx="64" ry="14" fill="#d49a4a" opacity=".45" filter="url(#${g}g)"/>
+
+<g class="ecran el-monte" fill="#ffcf7a">${P(8,i=>`<circle cx="${8+i*15}" cy="${118-i%3*8}" r="${.8+i%2*.6}" style="animation-delay:${-i*.6}s"/>`)}</g>`;
+  const eau=()=>`<g class="ecran"><path class="el-flux" d="M-4,104 C24,84 14,56 42,44 S88,16 124,28" stroke="#1e9bff" stroke-width="3" fill="none" opacity=".9" filter="url(#${g}g)"/><path class="el-flux" d="M-4,104 C24,84 14,56 42,44 S88,16 124,28" stroke="#bff0ff" stroke-width="1.2" fill="none"/><path class="el-flux" style="animation-delay:-1.4s" d="M124,108 C96,90 106,62 80,52 S34,22 -4,36" stroke="#4fc3ff" stroke-width="2.2" fill="none" opacity=".85"/>
+<ellipse class="el-onde" cx="60" cy="116" rx="30" ry="5" fill="none" stroke="#9fe6ff" stroke-width="1"/><ellipse class="el-onde" style="animation-delay:-1.2s" cx="60" cy="116" rx="30" ry="5" fill="none" stroke="#4fc3ff" stroke-width="1"/>
+<g class="el-monte" fill="none" stroke="#bff0ff" stroke-width=".8">${P(7,i=>`<circle cx="${10+i*16}" cy="${116-i%3*10}" r="${1.6+i%3}" style="animation-delay:${-i*.8}s"/>`)}</g></g>`;
+  const feu=()=>`<defs><linearGradient id="${g}fe" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe08a"/><stop offset=".4" stop-color="#ff7a2a"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></linearGradient></defs>
+<g class="ecran">${[[2,1.3],[14,1.05],[26,.8],[94,.8],[106,1.05],[118,1.3]].map(([x,k],i)=>`<path class="el-flamme" style="animation-delay:${-i*.23}s" d="M${x-10*k},122 C${x-12*k},${104-20*k} ${x-2*k},${96-16*k} ${x},${70-26*k} C${x+4*k},${92-14*k} ${x+12*k},${100-14*k} ${x+10*k},122Z" fill="url(#${g}fe)" opacity=".95"/>`).join('')}
+<g class="el-monte" fill="#ffb347">${P(10,i=>`<circle cx="${6+i*12}" cy="${120-i%4*7}" r="${.9+i%2*.7}" style="animation-delay:${-i*.4}s"/>`)}</g></g>`;
+  const air=()=>`<g class="ecran"><g class="el-vent"><path d="M6,62 A54,18 0 0 1 114,62" stroke="#2fd3a8" stroke-width="3.2" fill="none" stroke-dasharray="30 8 6 8" opacity=".45"/><path d="M6,62 A54,18 0 0 1 114,62" stroke="#f0fffb" stroke-width="1.6" fill="none" stroke-dasharray="30 8 6 8" opacity=".85"/><path d="M114,70 A54,18 0 0 1 6,70" stroke="#bff5e6" stroke-width="1" fill="none" stroke-dasharray="20 10" opacity=".7"/></g>
+<g class="el-rafale" stroke="#e6fff8" stroke-width="1" stroke-linecap="round" opacity=".7">${P(6,i=>`<path d="M${-10+i*8},${20+i*17} l${18+i%3*6},0" style="animation-delay:${-i*.5}s"/>`)}</g>
+<g class="el-monte" fill="#d8fff2">${P(6,i=>`<ellipse cx="${10+i*20}" cy="${116-i%3*12}" rx="2.4" ry="1" style="animation-delay:${-i*.7}s"/>`)}</g></g>`;
+  const lumiere=()=>`<g class="ecran"><g class="el-rayons" opacity=".55" filter="url(#${g}g)">${P(12,i=>`<path d="M${60+40*Math.cos(i*Math.PI/6)},${44+40*Math.sin(i*Math.PI/6)} L${60+90*Math.cos(i*Math.PI/6-.06)},${44+90*Math.sin(i*Math.PI/6-.06)} L${60+90*Math.cos(i*Math.PI/6+.06)},${44+90*Math.sin(i*Math.PI/6+.06)}Z" fill="#ffe9a0"/>`)}</g>
+<g class="el-etoile" fill="#fffbe6">${[[14,30],[104,22],[10,84],[110,76],[30,108],[92,104],[60,8]].map(([x,y],i)=>`<path style="animation-delay:${-i*.4}s" d="M${x},${y-4} L${x+1},${y-1} L${x+4},${y} L${x+1},${y+1} L${x},${y+4} L${x-1},${y+1} L${x-4},${y} L${x-1},${y-1}Z"/>`).join('')}</g></g>`;
+  if(t==='terre')return terre();if(t==='eau')return eau();if(t==='feu')return feu();if(t==='air')return air();if(t==='lumiere')return lumiere();
+  if(t==='primordiale')return`<g opacity=".75">${terre()}${eau()}${feu()}${air()}${lumiere()}</g><g class="ecran el-vent"><circle cx="60" cy="56" r="50" fill="none" stroke="#d49a4a" stroke-width="1.6" stroke-dasharray="30 92"/><circle cx="60" cy="56" r="50" fill="none" stroke="#4fc3ff" stroke-width="1.6" stroke-dasharray="30 92" stroke-dashoffset="-62"/><circle cx="60" cy="56" r="50" fill="none" stroke="#ff7a2a" stroke-width="1.6" stroke-dasharray="30 92" stroke-dashoffset="-124"/><circle cx="60" cy="56" r="50" fill="none" stroke="#c8fff0" stroke-width="1.6" stroke-dasharray="30 92" stroke-dashoffset="-186"/><circle cx="60" cy="56" r="50" fill="none" stroke="#fff1b8" stroke-width="1.6" stroke-dasharray="30 92" stroke-dashoffset="-248"/></g>`;
+  return'';
+}
+const elemDefaut=niv=>{let r=null;for(const e of ELEMS)if(niv+1>=e[2])r='e_'+e[0];return r};
+function verifierElements(s){
+  for(const[t,n,lv]of ELEMS){const k='e_'+t;if(s.niv+1>=lv&&!S.inv.own.includes(k)){S.inv.own.push(k);save();setTimeout(()=>{toast('AURA ÉLÉMENTAIRE !',n+' débloquée');document.querySelectorAll('.av').forEach(a=>a.classList.add('evolue'))},2600)}}
+}
+
+/* ---------- Badges à collectionner ---------- */
+const VALEUR_BADGE={commun:10,rare:25,epique:50,legendaire:100,mythique:200};
+const SERIES=[['pas','Pas du jour'],['cumul','Pas cumulés'],['serie','Séries'],['quetes','Quêtes'],['repas','Repas'],['surcharge','Surcharge'],['voyage','Tour de France'],['rang','Rangs'],['secret','Secrets']];
+const nbSurch=i=>Object.keys(S.reclame||{}).filter(k=>k.startsWith('s:')&&k.endsWith(':'+i)).length;
+const nbParfaits=()=>Object.keys(S.reclame||{}).filter(k=>k.startsWith('c:')).length;
+const VILLES=[['Reims',145],['Strasbourg',495],['Lyon',985],['Marseille',1300],['Montpellier',1470],['Toulouse',1715],['Bordeaux',1960],['Nantes',2305],['Rennes',2415],['Paris',2765]];
+const COLLEC=[ // [id, série, glyphe, nom, rareté, condition]
+  ['p1k','pas','1k','Premiers pas','commun',s=>s.maxJour>=1000],['p10k','pas','10k','Dix mille','rare',s=>s.maxJour>=1e4],['p15k','pas','15k','Quinze mille','epique',s=>s.maxJour>=15e3],['p20k','pas','20k','Vingt mille','epique',s=>s.maxJour>=2e4],['p30k','pas','30k','Infatigable','legendaire',s=>s.maxJour>=3e4],
+  ['c100k','cumul','100k','Cent mille','commun',s=>s.total>=1e5],['c500k','cumul','500k','Demi-million','rare',s=>s.total>=5e5],['c1m','cumul','1M','Millionnaire','epique',s=>s.total>=1e6],['c5m','cumul','5M','Arpenteur','legendaire',s=>s.total>=5e6],
+  ['s3','serie','3j','Lancé','commun',s=>s.meill>=3],['s7','serie','7j','Semaine parfaite','rare',s=>s.meill>=7],['s14','serie','14j','Quinzaine','epique',s=>s.meill>=14],['s30','serie','30j','Un mois de feu','legendaire',s=>s.meill>=30],['s100','serie','100j','Centenaire','mythique',s=>s.meill>=100],
+  ['q1','quetes','Q1','Première quête','commun',s=>s.nbDefis>=1],['q10','quetes','Q10','Aventurier','rare',s=>s.nbDefis>=10],['q50','quetes','Q50','Vétéran','epique',s=>s.nbDefis>=50],['q100','quetes','Q100','Maître des quêtes','legendaire',s=>s.nbDefis>=100],['jp1','quetes','JP','Journée parfaite','rare',s=>nbParfaits()>=1],['jp7','quetes','JP7','Semaine sans faute','epique',s=>(S.meilleurParfait||0)>=7],
+  ['r1','repas','R1','Bon appétit','commun',s=>s.repas>=1],['r30','repas','R30','Régulier','rare',s=>s.repas>=30],['r100','repas','R100','Discipliné','epique',s=>s.repas>=100],['r300','repas','R300','Ascète','legendaire',s=>s.repas>=300],
+  ['su1','surcharge','S I','Surcharge I','commun',s=>nbSurch(1)>=1],['su2','surcharge','S II','Surcharge II','rare',s=>nbSurch(2)>=1],['su3','surcharge','MAX','Limite brisée','epique',s=>nbSurch(3)>=1],['su10','surcharge','MAX×10','Sans limites','legendaire',s=>nbSurch(3)>=10],
+  ...VILLES.map(([v,km],i)=>['v'+i,'voyage',v.slice(0,3).toUpperCase(),v===`Paris`?'Tour complet':v,i<3?'commun':i<6?'rare':i<9?'epique':'legendaire',s=>s.km>=km]),
+  ['rD','rang','D','Rang D','rare',s=>s.niv+1>=5],['rC','rang','C','Rang C','rare',s=>s.niv+1>=10],['rB','rang','B','Rang B','epique',s=>s.niv+1>=20],['rA','rang','A','Rang A','legendaire',s=>s.niv+1>=35],['rS','rang','S','Rang S','mythique',s=>s.niv+1>=50],
+  ['x_nuit','secret','☾','Oiseau de nuit','rare',s=>!!(S.flags||{}).nuit],['x_riche','secret','◆','Fortune','epique',s=>((S.flags||{}).maxCr||0)>=1000],['x_myth','secret','✦','Porteur de mythe','legendaire',s=>Object.values(S.inv.eq||{}).some(k=>ITEMS[k]&&ITEMS[k].r==='mythique')],['x_collec','secret','20','Collectionneur','legendaire',s=>Object.keys(S.collec||{}).length>=20]
+];
+const DESC={p1k:'1 000 pas en un jour',p10k:'10 000 pas en un jour',p15k:'15 000 pas en un jour',p20k:'20 000 pas en un jour',p30k:'30 000 pas en un jour',c100k:'100 000 pas au total',c500k:'500 000 pas au total',c1m:'1 million de pas',c5m:'5 millions de pas',s3:'3 jours d’objectif d’affilée',s7:'7 jours d’affilée',s14:'14 jours d’affilée',s30:'30 jours d’affilée',s100:'100 jours d’affilée',q1:'Réclamer 1 quête',q10:'10 quêtes',q50:'50 quêtes',q100:'100 quêtes',jp1:'Une journée parfaite',jp7:'7 journées parfaites d’affilée',r1:'Cocher un repas',r30:'30 repas cochés',r100:'100 repas cochés',r300:'300 repas cochés',su1:'Libérer la Surcharge I',su2:'Libérer la Surcharge II',su3:'Briser ta limite',su10:'Briser ta limite 10 fois',rD:'Atteindre le rang D',rC:'Atteindre le rang C',rB:'Atteindre le rang B',rA:'Atteindre le rang A',rS:'Atteindre le rang S',x_nuit:'???',x_riche:'???',x_myth:'???',x_collec:'???'};
+VILLES.forEach(([v,km],i)=>DESC['v'+i]=v==='Paris'?'Boucler le Tour de France ('+km+' km)':'Atteindre '+v+' ('+km+' km)');
+const DESC_SECRET={x_nuit:'Réclamer une quête entre 2 h et 5 h du matin',x_riche:'Posséder 1 000 cristaux',x_myth:'Porter un objet mythique',x_collec:'Collectionner 20 badges'};
+function verifierBadges(s){
+  S.collec=S.collec||{};S.flags=S.flags||{};S.flags.maxCr=Math.max(S.flags.maxCr||0,S.inv.cristaux);
+  const nouveaux=[];
+  for(const[id,,,n,r,t]of COLLEC)if(!S.collec[id]&&t(s)){S.collec[id]=journee().cle;S.inv.cristaux+=VALEUR_BADGE[r];nouveaux.push([n,r])}
+  if(nouveaux.length){save();S.badgeNeuf=nouveaux.map(x=>x[0]);setTimeout(()=>toast(nouveaux.length>1?`${nouveaux.length} BADGES OBTENUS !`:'BADGE OBTENU !',nouveaux.length>1?nouveaux.map(x=>x[0]).join(' · '):`${nouveaux[0][0]} · +${VALEUR_BADGE[nouveaux[0][1]]} ◆`),3000)}
+}
+function medaille(id,gl,r,ok,secret){
+  const c=ok?RARETES[r][1]:'#3a4a6a',f=ok?'#0d2350':'#0a1430',t=ok?gl:(secret?'?':gl);
+  const forme={commun:'<circle cx="30" cy="30" r="24"/>',rare:'<path d="M30,5 L52,17.5 L52,42.5 L30,55 L8,42.5 L8,17.5Z"/>',epique:'<path d="M30,4 L52,12 L50,36 Q44,50 30,57 Q16,50 10,36 L8,12Z"/>',legendaire:'<path d="M30,3 L37,14 L50,10 L46,23 L57,30 L46,37 L50,50 L37,46 L30,57 L23,46 L10,50 L14,37 L3,30 L14,23 L10,10 L23,14Z"/>',mythique:'<path d="M30,2 L44,16 L58,30 L44,44 L30,58 L16,44 L2,30 L16,16Z"/>'}[r];
+  return`<svg viewBox="0 0 60 60" class="med ${ok?'ok':''} med-${r}"><g fill="${f}" stroke="${c}" stroke-width="2.4">${forme}</g>${ok?`<g fill="none" stroke="${c}" stroke-width=".8" opacity=".6" transform="translate(30 30) scale(.78) translate(-30 -30)">${forme}</g>`:''}<text x="30" y="${t.length>3?34:36}" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="${t.length>4?9:t.length>3?11:t.length>2?13:16}" fill="${ok?'#fff':'#4a5a7a'}">${esc(t)}</text></svg>`;
+}
+function renderCollection(){
+  const C=S.collec||{},nb=Object.keys(C).length,neufs=S.badgeNeuf||[];
+  let h=`<div class="card"><span class="slot">[ COLLECTION DE BADGES ]</span><h3 style="font-size:22px;margin:4px 0">${nb} / ${COLLEC.length} badges</h3><div class="bar"><i><em style="width:${nb/COLLEC.length*100}%"></em></i><span>${Math.round(nb/COLLEC.length*100)} %</span></div><p class="small" style="margin:6px 0 0">Chaque badge rapporte des cristaux : commun 10, rare 25, épique 50, légendaire 100, mythique 200. Certains sont secrets.</p></div>`;
+  for(const[k,n]of SERIES){const L=COLLEC.filter(b=>b[1]===k),ok=L.filter(b=>C[b[0]]).length;
+    h+=`<div class="card"><span class="slot">${n} · ${ok}/${L.length}</span><div class="collec">${L.map(([id,,gl,nom,r])=>{const o=!!C[id],sec=k==='secret';return`<div class="bd ${o?'ok':''} ${neufs.includes(nom)&&o?'neuf':''}">${medaille(id,gl,r,o,sec)}<b>${o||!sec?esc(nom):'???'}</b><span>${o&&sec?DESC_SECRET[id]:DESC[id]}</span></div>`}).join('')}</div></div>`}
+  setTimeout(()=>{S.badgeNeuf=[];save()},2500);
+  return h;
+}
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
 const PORTRAITS=['rang-e','rang-d','rang-c',null,'rang-a','rang-s']; // E, D, C, B, A, S (null : on reprend le rang précédent)
 const CADRES=['#9fb6d8','#6fe3ff','#6fe3ff','#9f8bff','#ffd27a','#eaf8ff'];
 function portrait(st,id,cls,eq){
-  const e=eq||(S.inv&&S.inv.eq)||{},T=ITEMS[e.tenue],A=ITEMS[e.aura],g='pt'+id;
+  const e=eq||(S.inv&&S.inv.eq)||{},T=ITEMS[e.tenue],g='pt'+id,niv=(typeof stats==='function'&&S.inv)?stats().niv:0;
+  const A=ITEMS[e.aura]||ITEMS[elemDefaut(niv)];
   let k=Math.min(st,PORTRAITS.length-1);while(k>0&&!PORTRAITS[k])k--;const img=PORTRAITS[k],manque=k<st,mini=cls.includes('mini');
   const ac=A?A.c:(manque?'#9f8bff':null),at=A?A.t:(ac?'flamme':'');
   const cadre=T&&T.p?T.p[4]:CADRES[st];
-  const [derriere,devant]=at&&!mini?auraSVG(at,ac,g):['',''];
-  let o=`<svg class="pt-fx" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${ac||'#6fe3ff'}" stop-opacity=".6"/><stop offset="1" stop-color="${ac||'#6fe3ff'}" stop-opacity="0"/></linearGradient><filter id="${g}g"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
+  const elem=A&&A.r==='elementaire';
+  const [derriere,devant]=at&&!mini&&!elem?auraSVG(at,ac,g):['',''];
+  let o=`<svg class="pt-fx ${elem?'pt-normal':''}" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${ac||'#6fe3ff'}" stop-opacity=".6"/><stop offset="1" stop-color="${ac||'#6fe3ff'}" stop-opacity="0"/></linearGradient><filter id="${g}g"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
   if(derriere)o+=`<g opacity=".55" transform="translate(0,-14) scale(1,.78)">${derriere}</g>`;
-  if(!mini&&(manque||A))o+=`<circle class="av-anneau" cx="60" cy="44" r="40" fill="none" stroke="${ac||'#eaf8ff'}" stroke-width="1" stroke-dasharray="40 6 2 6" opacity=".8"/>`;
+  if(elem&&!mini)o+=elemSVG(A.t,g);
+  if(!mini&&(manque||(A&&!elem)))o+=`<circle class="av-anneau" cx="60" cy="44" r="40" fill="none" stroke="${ac||'#eaf8ff'}" stroke-width="1" stroke-dasharray="40 6 2 6" opacity=".8"/>`;
   if(!mini&&st>=3)o+=`<g class="av-eclats" fill="#eaf8ff" filter="url(#${g}g)">${[[10,30],[108,24],[6,70],[112,64],[20,10],[100,96]].slice(0,st+1).map(([x,y])=>`<path d="M${x},${y} l3,-6 l3,7z"/>`).join('')}</g>`;
   if(!mini&&manque)o+=`<circle class="av-sigil" cx="60" cy="96" r="${6+st*2}" fill="${ac||'#6fe3ff'}" opacity=".35" filter="url(#${g}g)"/>`;
   if(devant)o+=`<g transform="translate(0,-14) scale(1,.78)">${devant}</g>`;
   o+=`</svg>`;
   const arme=!mini&&ITEMS[e.arme]?`<span class="pt-arme">${iconeItem(e.arme)}</span>`:'';
-  return`<div class="av portrait ${cls}" style="--cadre:${cadre}" role="img" aria-label="Avatar, forme ${FORMES[st][0]}"><img src="avatars/${img}.jpg" alt="" loading="lazy">${o}${arme}</div>`;
+  const rocs=elem&&!mini&&(A.t==='terre'||A.t==='primordiale')?`<svg class="pt-fx pt-rocs" viewBox="0 0 120 120" aria-hidden="true">${rocsSVG()}</svg>`:'';
+  return`<div class="av portrait ${cls}" style="--cadre:${cadre}" role="img" aria-label="Avatar, forme ${FORMES[st][0]}"><img src="avatars/${img}.jpg" alt="" loading="lazy">${o}${rocs}${arme}</div>`;
 }
 function avatarSVG(st,id,cls='',eq){
   if(PORTRAITS.length)return portrait(st,id,cls,eq);
@@ -1082,7 +1182,7 @@ function avatarSVG(st,id,cls='',eq){
 }
 
 /* ---------- Récompenses : objets, coffres, boutique ---------- */
-const RARETES={commun:['Commun','#9aa7ba',60],rare:['Rare','#3ad7ff',180],epique:['Épique','#b46bff',450],legendaire:['Légendaire','#ffcc4d',1000],mythique:['Mythique','#ff4d8d',0]};
+const RARETES={commun:['Commun','#9aa7ba',60],rare:['Rare','#3ad7ff',180],epique:['Épique','#b46bff',450],legendaire:['Légendaire','#ffcc4d',1000],mythique:['Mythique','#ff4d8d',0],elementaire:['Élémentaire','#7dffb0',0]};
 const ITEMS={
   // tenues : [haut, pantalon, manteau, cape, métal]
   o_foret:{k:'tenue',n:'Rôdeur des bois',r:'commun',p:['#2f4a2c','#1e2a1c','#3a2c1c','#2a4a22','#a89a6a']},
@@ -1109,7 +1209,9 @@ const ITEMS={
   a_vainqueur:{k:'aura',n:'Aura du vainqueur',r:'mythique',t:'flamme',c:'#ff4d8d'},a_astrale:{k:'aura',n:'Tempête astrale',r:'mythique',t:'eclair',c:'#ff6bd6'},
   c_aurore:{k:'cheveux',n:'Aurore',r:'mythique',c:'#ff7ab8'},y_etoile:{k:'yeux',n:'Yeux d’étoile',r:'mythique',c:'#ff6bd6',glow:1},
   o_aube:{k:'tenue',n:'Armure de l’aube éternelle',r:'mythique',p:['#fff4e0','#3a2a1a','#f6e7c8','#ff7a3d','#ffcc4d']},
-  w_stellaire:{k:'arme',n:'Lame stellaire',r:'mythique',t:'stellaire'},y_rouge:{k:'yeux',n:'Rouge',r:'epique',c:'#e0283a',glow:1},y_cyan:{k:'yeux',n:'Lumière du Système',r:'legendaire',c:'#3ad7ff',glow:1}
+  w_stellaire:{k:'arme',n:'Lame stellaire',r:'mythique',t:'stellaire'},
+  e_terre:{k:'aura',n:'Aura de Terre',r:'elementaire',t:'terre',c:'#d49a4a',lv:5},e_eau:{k:'aura',n:'Aura d’Eau',r:'elementaire',t:'eau',c:'#4fc3ff',lv:10},e_feu:{k:'aura',n:'Aura de Feu',r:'elementaire',t:'feu',c:'#ff7a2a',lv:20},
+  e_air:{k:'aura',n:'Aura d’Air',r:'elementaire',t:'air',c:'#c8fff0',lv:35},e_lumiere:{k:'aura',n:'Aura de Lumière',r:'elementaire',t:'lumiere',c:'#fff1b8',lv:50},e_primordiale:{k:'aura',n:'Aura primordiale',r:'elementaire',t:'primordiale',c:'#ff8af0',lv:75},y_rouge:{k:'yeux',n:'Rouge',r:'epique',c:'#e0283a',glow:1},y_cyan:{k:'yeux',n:'Lumière du Système',r:'legendaire',c:'#3ad7ff',glow:1}
 };
 const TITRES_SP=[ // titres débloqués par des exploits
   ['t_premier','Premier pas',s=>true,'Offert'],
@@ -1190,7 +1292,7 @@ function semaine(){
 }
 function reclamer(c){
   if(S.reclame[c])return;
-  const st=stats(),m=multTotal(st),j=journee();
+  const st=stats(),m=multTotal(st),j=journee(),hh=new Date().getHours();if(hh>=2&&hh<5){S.flags=S.flags||{};S.flags.nuit=1}
   if(c.startsWith('q:')){
     const deja=Object.keys(S.reclame).filter(k=>k.startsWith('q:'+j.cle+':')).length,ch=25*rg('b_chaine'),combo=deja?Math.min(deja,3)*25+ch:0;
     const princ=c.endsWith(':objectif'),fq=princ?1+.1*rg('a_robuste'):1+.1*rg('b_leger'),xp=Math.round((100+combo)*fq*m),cr=20+5*rg('c_avarice');
@@ -1204,8 +1306,9 @@ function reclamer(c){
 function renderHeros(){
   const el=$('#herosbox');if(!el)return;
   const vue=S.vueHeros||'equip',pd=ptsDispo();
-  const sw=`<div class="vues"><button class="${vue==='equip'?'on':''}" data-act="vueh" data-k="equip">Équipement</button><button class="${vue==='talents'?'on':''}" data-act="vueh" data-k="talents">Talents${pd?` <span class="pt">${pd}</span>`:''}</button></div>`;
+  const sw=`<div class="vues"><button class="${vue==='equip'?'on':''}" data-act="vueh" data-k="equip">Équipement</button><button class="${vue==='talents'?'on':''}" data-act="vueh" data-k="talents">Talents${pd?` <span class="pt">${pd}</span>`:''}</button><button class="${vue==='collec'?'on':''}" data-act="vueh" data-k="collec">Badges</button></div>`;
   if(vue==='talents'){el.innerHTML=sw+renderTalents();return}
+  if(vue==='collec'){el.innerHTML=sw+renderCollection();return}
   const s=stats(),st=stadeDe(s.niv),cat=S.catHeros||'tenue',eq=S.inv.eq,C=S.inv.coffres;
   const tit=TITRES_SP.find(t=>t[0]===eq.titre);
   let grille='';
@@ -1213,7 +1316,7 @@ function renderHeros(){
   else{
     const base=`<button class="objet ${!eq[cat]?'porte':''}" data-act="equip" data-k="" data-cat="${cat}"><div class="icone"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="none" stroke="#8ea6c6" stroke-width="2" stroke-dasharray="3 3"/></svg></div><b>Par défaut</b><span>${!eq[cat]?'Équipé':'Équiper'}</span></button>`;
     grille=base+Object.keys(ITEMS).filter(k=>ITEMS[k].k===cat).map(k=>{const it=ITEMS[k],R=RARETES[it.r],a=S.inv.own.includes(k),prix=Math.round(R[2]*(1-.1*rg('c_marchand')));
-      return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]}</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':`${prix} ◆`}</span></button>`}).join('');
+      return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'||it.r==='elementaire'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]}</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':it.r==='elementaire'?'Niveau '+it.lv:`${prix} ◆`}</span></button>`}).join('');
   }
   el.innerHTML=sw+`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">[ PERSONNAGE ]</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 10px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p>
 <div class="cristaux"><svg viewBox="0 0 40 40"><path d="M20,4 L32,16 L20,36 L8,16Z" fill="#3ad7ff"/><path d="M20,4 L26,16 L20,36Z" fill="#9ff3ff"/></svg><b>${fr(S.inv.cristaux)}</b> cristaux</div>${(S.inv.elixirs.mineur||S.inv.elixirs.majeur)?`<div class="cristaux" style="margin-top:6px">Élixirs : ${S.inv.elixirs.mineur} mineur · ${S.inv.elixirs.majeur} majeur</div>`:''}</div></div>
@@ -1362,6 +1465,7 @@ document.addEventListener('click',e=>{
   else if(act==='tab')onglet(a.dataset.t);
   else if(act==='reclamer')reclamer(a.dataset.c);
   else if(act==='exploit')reclamerExploit(a.dataset.id);
+  else if(act==='voircollec'){S.vueHeros='collec';save();onglet('heros')}
   else if(act==='talent')monter(a.dataset.k);
   else if(act==='branche'){S.brancheT=a.dataset.k;save();renderHeros()}
   else if(act==='reset'){if(a.dataset.ok!=='1'){a.dataset.ok='1';a.textContent='Confirmer la réinitialisation ?';return}reinitialiser()}
