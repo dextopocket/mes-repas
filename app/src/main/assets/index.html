@@ -1067,12 +1067,12 @@ function renderTalents(){
 }
 /* ---------- Avatar (style animé, original) ---------- */
 const FORMES=[ // [nom, haut, pantalon, cheveux, yeux, manteau, cape, métal, aura]
-  ['Recrue','#3a4458','#1e2430','#1b1b2a','#6a5440',null,null,null,null],
-  ['Combattant','#262b36','#1a1e27','#1b1b2a','#7a3a2a',null,null,'#c9d3de',null],
-  ['Aventurier','#3b2c22','#1e1a1c','#1b1b2a','#5a3a7a','#4a3424',null,'#c9d3de',null],
-  ['Chevalier noir','#232a36','#151a22','#14141f','#2f5fa8','#1d2430','#5a0f1e','#9aa7ba',null],
-  ['Champion','#2a1f14','#17120c','#14141f','#c98a1a','#2a1f14','#7a1020','#d9a640','#ffcc4d'],
-  ['Éveillé','#0b1222','#070c18','#e6edf7','#3ad7ff','#0a1020','#0a0f1e','#3ad7ff','#3ad7ff']
+  ['Gardien de la Terre','#3a4458','#1e2430','#1b1b2a','#6a5440',null,null,null,null],
+  ['Gardien de l’Eau','#262b36','#1a1e27','#1b1b2a','#7a3a2a',null,null,'#c9d3de',null],
+  ['Gardien de l’Air','#3b2c22','#1e1a1c','#1b1b2a','#5a3a7a','#4a3424',null,'#c9d3de',null],
+  ['Gardien du Feu','#232a36','#151a22','#14141f','#2f5fa8','#1d2430','#5a0f1e','#9aa7ba',null],
+  ['Gardien de la Lumière','#2a1f14','#17120c','#14141f','#c98a1a','#2a1f14','#7a1020','#d9a640','#ffcc4d'],
+  ['Maître des éléments','#0b1222','#070c18','#e6edf7','#3ad7ff','#0a1020','#0a0f1e','#3ad7ff','#3ad7ff']
 ];
 const stadeDe=niv=>{let i=0;while(i<5&&niv+1>=RANG_NIV[i+1])i++;return i};
 function armeSVG(t,st,met,g){
@@ -1104,9 +1104,9 @@ function auraSVG(t,c,g){ // [derrière, devant]
   return['',''];
 }
 /* ---------- Auras élémentaires (débloquées par le rang) ---------- */
-const ELEMS=[ // [type, nom, niveau, couleur]
-  ['terre','Aura de Terre',5,'#d49a4a'],['eau','Aura d’Eau',10,'#4fc3ff'],['feu','Aura de Feu',20,'#ff7a2a'],
-  ['air','Aura d’Air',35,'#c8fff0'],['lumiere','Aura de Lumière',50,'#fff1b8'],['primordiale','Aura primordiale',75,'#ff8af0']
+const ELEMS=[ // [type, nom, niveau, couleur] — un élément par rang : E Terre, D Eau, C Air, B Feu, A Lumière, S tous réunis
+  ['terre','Aura de Terre',1,'#d49a4a'],['eau','Aura d’Eau',5,'#4fc3ff'],['air','Aura d’Air',10,'#c8fff0'],
+  ['feu','Aura de Feu',20,'#ff7a2a'],['lumiere','Aura de Lumière',35,'#fff1b8'],['primordiale','Aura primordiale',50,'#ff8af0']
 ];
 function rocsSVG(){return`<g class="el-roc">${[[8,96,7],[110,86,8],[16,56,5],[104,46,6],[28,112,6],[94,110,7],[6,24,4]].map(([x,y,r],i)=>`<g style="animation-delay:${-i*.7}s"><path d="M${x-r},${y} L${x-r/3},${y-r} L${x+r},${y-r/2} L${x+r/2},${y+r*.8} L${x-r/2},${y+r*.7}Z" fill="#5e4026"/><path d="M${x-r/3},${y-r} L${x+r},${y-r/2} L${x},${y}Z" fill="#b07a40"/></g>`).join('')}</g>`}
 function elemSVG(t,g){
@@ -1175,10 +1175,10 @@ function renderCollection(){
 }
 /* ---------- Portraits illustrés (fournis par Adrien) ---------- */
 const PORTRAITS=['rang-e','rang-d','rang-c','rang-b','rang-a','rang-s']; // E, D, C, B, A, S (null : on reprend le rang précédent)
-const CADRES=['#9fb6d8','#6fe3ff','#6fe3ff','#9f8bff','#ffd27a','#eaf8ff'];
+const CADRES=['#d49a4a','#4fc3ff','#7dffc8','#ff7a2a','#ffe27a','#ff8af0'];
 function portrait(st,id,cls,eq){
   const e=eq||(S.inv&&S.inv.eq)||{},T=ITEMS[e.tenue],g='pt'+id,niv=(typeof stats==='function'&&S.inv)?stats().niv:0;
-  const A=ITEMS[e.aura]||ITEMS[elemDefaut(niv)];
+  const A=ITEMS[e.aura];
   let k=Math.min(st,PORTRAITS.length-1);while(k>0&&!PORTRAITS[k])k--;const img=PORTRAITS[k],manque=k<st,mini=cls.includes('mini');
   const ac=A?A.c:(manque?'#9f8bff':null),at=A?A.t:(ac?'flamme':'');
   const cadre=T&&T.p?T.p[4]:CADRES[st];
@@ -1285,8 +1285,8 @@ const ITEMS={
   c_aurore:{k:'cheveux',n:'Aurore',r:'mythique',c:'#ff7ab8'},y_etoile:{k:'yeux',n:'Yeux d’étoile',r:'mythique',c:'#ff6bd6',glow:1},
   o_aube:{k:'tenue',n:'Armure de l’aube éternelle',r:'mythique',p:['#fff4e0','#3a2a1a','#f6e7c8','#ff7a3d','#ffcc4d']},
   w_stellaire:{k:'arme',n:'Lame stellaire',r:'mythique',t:'stellaire'},
-  e_terre:{k:'aura',n:'Aura de Terre',r:'elementaire',t:'terre',c:'#d49a4a',lv:5},e_eau:{k:'aura',n:'Aura d’Eau',r:'elementaire',t:'eau',c:'#4fc3ff',lv:10},e_feu:{k:'aura',n:'Aura de Feu',r:'elementaire',t:'feu',c:'#ff7a2a',lv:20},
-  e_air:{k:'aura',n:'Aura d’Air',r:'elementaire',t:'air',c:'#c8fff0',lv:35},e_lumiere:{k:'aura',n:'Aura de Lumière',r:'elementaire',t:'lumiere',c:'#fff1b8',lv:50},e_primordiale:{k:'aura',n:'Aura primordiale',r:'elementaire',t:'primordiale',c:'#ff8af0',lv:75},y_rouge:{k:'yeux',n:'Rouge',r:'epique',c:'#e0283a',glow:1},y_cyan:{k:'yeux',n:'Lumière du Système',r:'legendaire',c:'#3ad7ff',glow:1}
+  e_terre:{k:'aura',n:'Aura de Terre',r:'elementaire',t:'terre',c:'#d49a4a',lv:1},e_eau:{k:'aura',n:'Aura d’Eau',r:'elementaire',t:'eau',c:'#4fc3ff',lv:5},e_feu:{k:'aura',n:'Aura de Feu',r:'elementaire',t:'feu',c:'#ff7a2a',lv:20},
+  e_air:{k:'aura',n:'Aura d’Air',r:'elementaire',t:'air',c:'#c8fff0',lv:10},e_lumiere:{k:'aura',n:'Aura de Lumière',r:'elementaire',t:'lumiere',c:'#fff1b8',lv:35},e_primordiale:{k:'aura',n:'Aura primordiale',r:'elementaire',t:'primordiale',c:'#ff8af0',lv:50},y_rouge:{k:'yeux',n:'Rouge',r:'epique',c:'#e0283a',glow:1},y_cyan:{k:'yeux',n:'Lumière du Système',r:'legendaire',c:'#3ad7ff',glow:1}
 };
 const TITRES_SP=[ // titres débloqués par des exploits
   ['t_premier','Premier pas',s=>true,'Offert'],
