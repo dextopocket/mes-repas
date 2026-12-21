@@ -767,6 +767,9 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 
 #codetest{letter-spacing:4px;font-family:"Barlow Condensed";font-size:20px;text-align:center}
 #codetest.faux{animation:non .4s;border-color:#ff4d6d}
+
+.sources{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}.sources span{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--mute)}.sources b{color:#fff}
+.maitrise{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,226,122,.12);border:1px solid rgba(255,226,122,.5);color:#ffe27a;font-size:14px}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes roc{to{transform:translateY(-7px) rotate(12deg)}}
@@ -1178,7 +1181,7 @@ function bonusPassif(s){ // les compétences débloquées le restent pour toujou
 }
 const ELIXIRS={mineur:['Élixir mineur',1.5,'#3ad7ff'],majeur:['Élixir majeur',2,'#ff4d8d']};
 function boostActif(){const b=S.boost;return b&&b.fin>Date.now()?b:null}
-function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s)+.05*rg('c_erud')+.1*rg('c_sagesse')+bonusEquip()+.15*rg('d_eveil')+.25*rg('d_souv'))*(b?b.m:1)*(rg('d_transc')?1.5:1)}
+function multTotal(s){const b=boostActif();return multSerie(s.serie)*(1+bonusPassif(s)+.05*rg('c_erud')+.1*rg('c_sagesse')+bonusEquip()+.15*rg('d_eveil')+.25*rg('d_souv')+bonusMaitrise())*(b?b.m:1)*(rg('d_transc')?1.5:1)}
 const fmtM=m=>'×'+String(Math.round(m*100)/100).replace('.',',');
 function boire(t){
   if(!(S.inv.elixirs&&S.inv.elixirs[t]>0))return;
@@ -1247,7 +1250,12 @@ const TAL=Object.fromEntries(TALENTS.map(t=>[t[0],t]));
 const rg=id=>(S.talents&&S.talents[id])||0;
 const ptsBranche=b=>TALENTS.filter(t=>t[1]===b).reduce((a,t)=>a+rg(t[0]),0);
 const ptsDepenses=()=>TALENTS.reduce((a,t)=>a+rg(t[0]),0);
-const ptsDispo=s=>Math.max(0,(s||stats()).niv+(S.xpTalents||0)-ptsDepenses());
+function sourcesPts(s){s=s||stats();
+  const rangs=2*stadeDe(s.niv),boss=Object.keys((S.eph||{}).bossTypes||{}).length,myth=typeof COLLEC!=='undefined'?COLLEC.filter(b=>b.r==='mythique'&&(S.collec||{})[b.id]).length:0,expl=Object.keys(S.reclame||{}).filter(k=>k.startsWith('x:')).length;
+  return{niveaux:s.niv,rangs,boss,myth,expl,test:S.xpTalents||0,total:s.niv+rangs+boss+myth+expl+(S.xpTalents||0)}}
+const totalRangs=()=>TALENTS.reduce((a,t)=>a+t[3],0);
+const ptsDispo=s=>Math.max(0,sourcesPts(s).total-ptsDepenses());
+const bonusMaitrise=()=>ptsDepenses()>=totalRangs()?Math.min(.5,.01*ptsDispo()):0;
 function peutMonter(id,s){const[,b,p,max]=TAL[id];return rg(id)<max&&(b!=='trans'||troisPleines())&&ptsBranche(b)>=PALIER_REQ[p]&&ptsDispo(s)>0}
 function monter(id){
   const s=stats();if(!peutMonter(id,s))return;
@@ -1266,7 +1274,7 @@ const ICONES_B={
 };
 function renderTalents(){
   const s=stats(),dispo=ptsDispo(s),b=S.brancheT||'corps',[nb,coul]=BRANCHES[b],pb=ptsBranche(b);
-  let h=`<div class="card talhead"><div><span class="slot">ARBRE DE TALENTS</span><h3 style="font-size:22px;margin:4px 0">${dispo} point${dispo>1?'s':''} à placer</h3><p class="small" style="margin:0">1 point par niveau. ${ptsDepenses()} placé${ptsDepenses()>1?'s':''} sur ${TALENTS.reduce((a,t)=>a+t[3],0)} possibles. Choisis bien : tu ne pourras pas tout prendre avant longtemps.</p></div>
+  let h=`<div class="card talhead"><div><span class="slot">ARBRE DE TALENTS</span><h3 style="font-size:22px;margin:4px 0">${dispo} point${dispo>1?'s':''} à placer</h3>${(()=>{const q=sourcesPts(s);return`<p class="small" style="margin:0">${ptsDepenses()} placé${ptsDepenses()>1?'s':''} sur ${totalRangs()} possibles.</p><div class="sources"><span>Niveaux <b>${q.niveaux}</b></span><span>Rangs <b>${q.rangs}</b></span><span>Boss <b>${q.boss}</b></span><span>Badges mythiques <b>${q.myth}</b></span><span>Exploits <b>${q.expl}</b></span>${q.test?`<span>Test <b>${q.test}</b></span>`:''}</div><p class="small" style="margin:6px 0 0">+1 par niveau, +2 par nouveau rang, +1 par type de boss vaincu (6), +1 par badge mythique, +1 par exploit réclamé.</p>${ptsDepenses()>=totalRangs()?`<p class="maitrise">Arbre complet ! Maîtrise : chaque point restant donne +1 % d’EXP · actuellement <b>+${Math.round(bonusMaitrise()*100)} %</b> (max +50 %)</p>`:''}`})()}</div>
 <button class="btn alt" data-act="reset">${prixReset()?`Réinitialiser (${prixReset()} ◆)`:'Réinitialiser (offert)'}</button></div>
 <div class="branches">${Object.entries(BRANCHES).map(([k,[n,c]])=>`<button class="${b===k?'on':''} ${k==='trans'&&!troisPleines()?'verrou':''}" style="--b:${c}" data-act="branche" data-k="${k}"><b>${n.split(' et ')[0]}</b><span>${n.includes(' et ')?'et '+n.split(' et ')[1]:k==='trans'?(troisPleines()?'ultime':'verrouillée'):''}</span><em>${ptsBranche(k)}/${maxBranche(k)}</em></button>`).join('')}</div>
 ${b==='trans'&&!troisPleines()?`<div class="card verrou-t"><span class="t-ic" style="--b:#ffe27a;width:48px;height:48px">${ico('br_trans')}</span><div><b>Branche scellée</b><p class="small" style="margin:2px 0 0">Elle s’ouvre quand les trois autres sont complètes : ${BRANCHES_BASE.reduce((a,x)=>a+ptsBranche(x),0)} / ${BRANCHES_BASE.reduce((a,x)=>a+maxBranche(x),0)} points placés.</p></div></div>`:''}
@@ -1639,8 +1647,8 @@ function vaincre(id){
     const cf=Math.random()<(x.m[2]>=3000?.35:.25)?(x.m[2]>=3000?'rare':'commun'):null;if(cf)S.inv.coffres[cf]++;
     save();celebrer('victoire',{ic:'m_'+x.m[0],nom:x.m[1],sous:`+${xp} EXP · +${cr} ◆${cf?' · coffre '+RARETES[cf][0].toLowerCase():''}`})}
   else{const B=bossActuel();if(B.id!==id||B.etat!=='gagne')return;
-    const xp=Math.round(800*m);S.eph.vaincus[id]=1;S.reclame['v:'+id]=xp;S.inv.cristaux+=300;S.inv.coffres.legendaire++;S.eph.stats.boss++;
-    save();celebrer('victoire',{ic:'b_'+B.b[0],nom:B.b[1],boss:1,sous:`+${xp} EXP · +300 ◆ · coffre légendaire`})}
+    const xp=Math.round(800*m);S.eph.vaincus[id]=1;S.eph.bossTypes=S.eph.bossTypes||{};const nouveauType=!S.eph.bossTypes[B.b[0]];S.eph.bossTypes[B.b[0]]=1;S.reclame['v:'+id]=xp;S.inv.cristaux+=300;S.inv.coffres.legendaire++;S.eph.stats.boss++;
+    save();celebrer('victoire',{ic:'b_'+B.b[0],nom:B.b[1],boss:1,sous:`+${xp} EXP · +300 ◆ · coffre légendaire${nouveauType?' · +1 point de talent':''}`})}
   renderDefis();renderSommet();renderHeros();
 }
 function renderEvenements(){
