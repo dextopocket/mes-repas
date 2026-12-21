@@ -66,6 +66,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
     <g fill="#ffcc4d" opacity=".7"><rect x="108" y="130" width="3" height="4"/><rect x="116" y="138" width="3" height="4"/><rect x="62" y="138" width="3" height="4"/><rect x="256" y="126" width="3" height="4"/><rect x="356" y="136" width="3" height="4"/><rect x="306" y="140" width="3" height="4"/></g>
     <g class="particules" fill="#3ad7ff"><circle cx="40" cy="200" r="1.6"/><circle cx="90" cy="205" r="1.1"/><circle cx="140" cy="200" r="1.8"/><circle cx="190" cy="210" r="1.2"/><circle cx="240" cy="200" r="1.5"/><circle cx="290" cy="206" r="1"/><circle cx="340" cy="200" r="1.7"/><circle cx="380" cy="210" r="1.2"/><circle cx="20" cy="210" r="1"/><circle cx="220" cy="215" r="1.4"/></g>
   </svg>
+  <div id="avhaut"></div>
   <div class="titre">
     <h1>Mes repas</h1>
     <p id="sous"></p>
@@ -121,6 +122,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
     <div class="grid">
       <label>Je me lève à<input id="lever" type="time"></label>
       <label>Je me couche à<input id="coucher" type="time"></label>
+      <label>Nom de ton avatar<input id="nomAv" type="text" maxlength="18" placeholder="Joueur"></label>
       <label>Poids visé (kg)<input id="vise" type="number" inputmode="decimal" step="0.5" min="35"></label>
       <label>À atteindre pour le<input id="date" type="date"></label>
       <label>Objectif de pas / jour<input id="pas" type="number" inputmode="numeric" step="500" min="0"></label>
@@ -346,6 +348,37 @@ nav button.on::after{content:"";width:14px;height:2px;background:var(--leaf);box
 #fete i{width:3px;height:22px;border-radius:2px;box-shadow:0 0 8px currentColor}
 #fete p{font:700 38px "Chakra Petch";background:var(--or);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px rgba(255,204,77,.7));animation:boum .8s cubic-bezier(.2,1.6,.4,1)}
 @keyframes boum{from{transform:scale(.2)}}
+#avhaut{position:absolute;right:4px;top:calc(22px + env(safe-area-inset-top));width:118px;height:150px;pointer-events:none}
+#avhaut .av{width:100%;height:100%;filter:drop-shadow(0 0 12px rgba(58,215,255,.35))}
+.av{overflow:visible}
+.av-corps{animation:flotteAv 2.8s ease-in-out infinite;transform-box:fill-box}
+@keyframes flotteAv{50%{transform:translateY(-3px)}}
+.av-cape,.av-echarpe{transform-box:fill-box;transform-origin:50% 0;animation:balance 2.2s ease-in-out infinite alternate}
+@keyframes balance{to{transform:skewX(-6deg)}}
+.av-yeux{transform-box:fill-box;transform-origin:center;animation:cligne 4.5s infinite}
+@keyframes cligne{95%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.av-aura{transform-box:fill-box;transform-origin:center;animation:auraAv 2s ease-in-out infinite}
+@keyframes auraAv{50%{transform:scale(1.08);opacity:.7}}
+.av-ailes{transform-box:fill-box;transform-origin:center;animation:ailes 1.8s ease-in-out infinite}
+@keyframes ailes{50%{transform:scaleX(1.08);opacity:.65}}
+.av-lame{filter:drop-shadow(0 0 4px #fff4cf);animation:lame 1.6s ease-in-out infinite}
+@keyframes lame{50%{filter:drop-shadow(0 0 9px #9ff3ff)}}
+.av-luit{filter:drop-shadow(0 0 3px #3ad7ff)}
+.av-halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-in-out infinite}
+@keyframes halo{50%{transform:translateY(-3px)}}
+.av-etincelles circle{animation:monteP 3s linear infinite}.av-etincelles circle:nth-child(2n){animation-delay:-1.2s}.av-etincelles circle:nth-child(3n){animation-delay:-2s}
+.av.evolue{animation:evolue 1.6s ease-out}
+@keyframes evolue{0%{filter:brightness(6) drop-shadow(0 0 30px #fff)}100%{filter:none}}
+.perso{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0 4px}
+.perso .grand{width:120px;height:140px}
+.evol{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0 10px}
+.evol div{text-align:center;opacity:.5}
+.evol div .mini{width:100%;height:54px;filter:brightness(0) drop-shadow(0 0 1px #3ad7ff)}
+.evol div.ok{opacity:1}.evol div.ok .mini{filter:none}
+.evol div.ici{background:rgba(58,215,255,.1);outline:1px solid var(--leaf)}
+.evol span{display:block;font-size:10px;line-height:1.2;color:var(--mute)}
+.evol .mini .av-aura,.evol .mini .av-etincelles{display:none}
+@media(max-width:380px){#avhaut{width:96px;height:124px}}
 </style>
 
 <script>
@@ -427,11 +460,12 @@ const OBJ={perte:-.15,douce:-.10,maintien:0,prise:.10};
 const REG=[['vege','Végétarien',['viande','porc','poisson']],['porc','Sans porc',['porc']],['poisson','Sans poisson',['poisson']],['lactose','Sans produits laitiers',['lait']],['gluten','Sans gluten',['gluten']],['oeuf','Sans œufs',['oeuf']]];
 
 const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const K='mesrepas.v1';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=Object.assign({ex:{},indispo:[],plan:null,coches:{},pesees:[],jour:0,tab:'profil',hist:{},defis:{},fete:{}},S||{});
-S.profil=Object.assign({sexe:'H',age:30,taille:178,poids:80,obj:'douce',lever:'14:00',coucher:'06:00',pas:8000,sport:0,vise:0,date:''},S.profil||{});
+S.profil=Object.assign({sexe:'H',age:30,taille:178,poids:80,obj:'douce',lever:'14:00',coucher:'06:00',pas:8000,sport:0,vise:0,date:'',nomAv:''},S.profil||{});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const fr=(n,d=0)=>n.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -578,7 +612,9 @@ function renderDefis(){
 <div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
 <div class="card quete"><span class="slot">[ QUÊTE QUOTIDIENNE ] · récompense +100 EXP</span><h3 style="font-size:19px;margin:4px 0 8px">${df.txt}</h3>
 <div class="bar"><span>${df.fait?'Réussi':df.rate?'Raté':'En cours'}</span><i><em style="width:${Math.min(100,df.v/df.but*100)}%;${df.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(df.v,df.but))} / ${fr(df.but)}</span></div></div>
-<div class="card"><span class="slot">[ STATUT ]</span><h3 style="font-size:22px;margin:2px 0 4px">${TITRES[Math.min(s.niv,TITRES.length-1)]} · Rang ${RANGS[Math.min(s.niv,RANGS.length-1)]}</h3>
+<div class="card"><span class="slot">[ STATUT ]</span>
+<div class="perso">${avatarSVG(stadeDe(s.niv),'s','grand')}<div><h3 style="font-size:24px;margin:2px 0 2px">${esc(S.profil.nomAv||'Joueur')}</h3><p style="margin:0;color:var(--sun);font-family:'Chakra Petch';font-weight:700">${FORMES[stadeDe(s.niv)][0]} · Rang ${RANGS[Math.min(s.niv,RANGS.length-1)]}</p><p class="small" style="margin:4px 0 0">Titre : ${TITRES[Math.min(s.niv,TITRES.length-1)]}</p>${stadeDe(s.niv)<5?`<p class="small" style="margin:6px 0 0">Prochaine évolution : <b style="color:var(--leaf)">${FORMES[stadeDe(s.niv)+1][0]}</b> au niveau ${2*stadeDe(s.niv)+3}</p>`:'<p class="small" style="margin:6px 0 0">Forme ultime atteinte.</p>'}</div></div>
+<div class="evol">${FORMES.map((f,i)=>`<div class="${i<=stadeDe(s.niv)?'ok':''} ${i===stadeDe(s.niv)?'ici':''}">${avatarSVG(i,'e'+i,'mini')}<span>${i<=stadeDe(s.niv)?f[0]:'Niv. '+(2*i+1)}</span></div>`).join('')}</div>
 <div class="statut"><div><span>Niveau</span><b>${s.niv+1}</b></div><div><span>Série</span><b>${s.serie} j</b></div><div><span>Endurance</span><b>${fr(s.moy)}</b></div><div><span>Record</span><b>${fr(s.maxJour)}</b></div><div><span>Quêtes</span><b>${s.nbDefis}</b></div><div><span>Distance</span><b>${fr(s.km,1)} km</b></div></div>
 <div class="bar"><span>EXP</span><i><em style="width:${(s.xp-s.bas)/(s.haut-s.bas)*100}%"></em></i><span>${fr(s.xp-s.bas)} / ${fr(s.haut-s.bas)}</span></div>
 <p class="small" style="margin-bottom:0">1 EXP par 100 pas, 50 EXP par objectif atteint, 100 EXP par quête accomplie. Endurance : moyenne de pas sur 7 jours.</p></div>
@@ -589,13 +625,59 @@ function renderDefis(){
 <div class="card"><span class="slot">Badges</span><div class="badges">${BADGES.map(([c,n,t])=>`<div class="${t(s)?'on':''} ${t(s)&&!vus.includes(c)?'neuf':''}"><b>${c}</b><span>${n}</span></div>`).join('')}</div></div>`;
 }
 const DEVISES=['Chaque pas te fait monter de niveau.','Ta seule limite, c’est hier.','Le héros s’entraîne quand personne ne regarde.','Plus fort que ta flemme.','Un repas, une quête, un pas de plus.','Bats celui que tu étais hier.','L’éveil se mérite.'];
+/* ---------- Avatar ---------- */
+const FORMES=[ // [nom, tunique, manches, pantalon, cape, cheveux, yeux]
+  ['Villageois','#8a6a44','#7a5a38','#4a3a2a',null,'#2b2140','#3b2a1a'],
+  ['Apprenti','#2f6b3a','#2a5e33','#3a3a3a',null,'#2b2140','#3b2a1a'],
+  ['Aventurier','#6b4a2b','#5a3e24','#2e2a33','#6b2a2a','#2b2140','#3b2a1a'],
+  ['Chevalier','#3a4a66','#b8c4d6','#2a3346','#1e4fa0','#2b2140','#2a4a7a'],
+  ['Héros','#4a2030','#e8b84a','#2a1a22','#7a1020','#2b2140','#2a6fdb'],
+  ['Éveillé','#0e1830','#1a2a4a','#0a1224','#0b1630','#dfe9f7','#3ad7ff']
+];
+const stadeDe=niv=>Math.min(5,Math.floor(niv/2));
+function avatarSVG(st,id,cls=''){
+  const [,tun,man,pan,cape,chev,yeux]=FORMES[st],g='av'+id;
+  let s=`<svg class="av ${cls}" viewBox="0 0 120 140" aria-label="Avatar, forme ${FORMES[st][0]}"><defs><radialGradient id="${g}a"><stop offset="0" stop-color="${st>=5?'#3ad7ff':'#ffcc4d'}" stop-opacity=".55"/><stop offset="1" stop-color="${st>=5?'#1e7bff':'#ff9f1c'}" stop-opacity="0"/></radialGradient><linearGradient id="${g}l" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9ff3ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>`;
+  s+=`<ellipse cx="60" cy="133" rx="26" ry="5" fill="#000" opacity=".35"/>`;
+  if(st>=4)s+=`<circle class="av-aura" cx="60" cy="80" r="56" fill="url(#${g}a)"/>`;
+  if(st>=5)s+=`<g class="av-ailes" fill="#3ad7ff" opacity=".45"><path d="M44,80 C8,48 2,100 28,112 C18,96 28,88 44,94Z"/><path d="M76,80 C112,48 118,100 92,112 C102,96 92,88 76,94Z"/></g>`;
+  s+=`<g class="av-corps">`;
+  if(cape)s+=`<path class="av-cape" d="M42,72 L78,72 L92,124 L28,124Z" fill="${cape}" ${st>=4?`stroke="${st>=5?'#3ad7ff':'#e8b84a'}" stroke-width="1.5"`:''}/>`;
+  s+=`<rect x="48" y="106" width="10" height="21" rx="3" fill="${pan}"/><rect x="62" y="106" width="10" height="21" rx="3" fill="${pan}"/>`;
+  s+=`<rect x="46" y="122" width="13" height="8" rx="3" fill="#1c1410"/><rect x="61" y="122" width="13" height="8" rx="3" fill="#1c1410"/>`;
+  s+=`<path d="M43,74 Q60,67 77,74 L81,110 L39,110Z" fill="${tun}"/>`;
+  if(st>=3)s+=`<path d="M47,76 Q60,71 73,76 L74,98 Q60,104 46,98Z" fill="${st>=5?'#1a2a4a':st>=4?'#e8b84a':'#b8c4d6'}" ${st>=5?'stroke="#3ad7ff" stroke-width="1.2"':''}/>`;
+  if(st>=5)s+=`<path d="M60,79 L67,88 L60,97 L53,88Z M60,84 L63,88 L60,92 L57,88Z" stroke="#3ad7ff" stroke-width="1.4" fill="none" class="av-luit"/>`;
+  s+=`<rect x="40" y="99" width="40" height="5" fill="${st>=4?'#e8b84a':'#3a2614'}"/>`;
+  s+=`<rect x="31" y="75" width="10" height="27" rx="5" fill="${man}"/><rect x="79" y="75" width="10" height="27" rx="5" fill="${man}"/>`;
+  if(st>=3)s+=`<circle cx="40" cy="77" r="8" fill="${st>=5?'#1a2a4a':st>=4?'#e8b84a':'#b8c4d6'}" ${st>=5?'stroke="#3ad7ff"':''}/><circle cx="80" cy="77" r="8" fill="${st>=5?'#1a2a4a':st>=4?'#e8b84a':'#b8c4d6'}" ${st>=5?'stroke="#3ad7ff"':''}/>`;
+  if(st===2)s+=`<path class="av-echarpe" d="M44,69 L76,69 L76,76 L44,76Z M69,73 L90,82 L86,87 L65,78Z" fill="#d63a3a"/>`;
+  // arme
+  if(st===0)s+=`<rect x="85" y="62" width="4" height="62" rx="2" fill="#8b5a2b" transform="rotate(8 87 104)"/>`;
+  else if(st===1)s+=`<path d="M86,104 L88,82 L91,104Z" fill="#c9d3de"/><rect x="83" y="103" width="10" height="3" fill="#5a3e24"/>`;
+  else s+=`<path class="${st>=4?'av-lame':''}" d="M85,104 L88,${st>=3?36:46} L91,104Z" fill="${st>=5?`url(#${g}l)`:st>=4?'#fff4cf':'#d5dde8'}"/><rect x="80" y="102" width="16" height="4" rx="1" fill="${st>=4?'#e8b84a':'#6b5a3a'}"/>`;
+  s+=`<circle cx="36" cy="103" r="5" fill="#f2c9a0"/><circle cx="84" cy="105" r="5" fill="#f2c9a0"/>`;
+  // tête
+  s+=`<circle cx="60" cy="46" r="24" fill="#f2c9a0"/>`;
+  s+=`<path d="M34,50 C29,22 50,13 62,17 C75,13 93,24 86,50 L81,37 L75,43 L71,30 L63,41 L56,28 L50,41 L44,32 L39,46Z" fill="${chev}"/>`;
+  if(st===1)s+=`<path d="M31,54 C28,14 92,14 89,54 C86,34 34,34 31,54Z" fill="#2f6b3a"/>`;
+  s+=`<g class="av-yeux"><ellipse cx="51" cy="51" rx="4.5" ry="6" fill="${yeux}" ${st>=5?'class="av-luit"':''}/><ellipse cx="69" cy="51" rx="4.5" ry="6" fill="${yeux}" ${st>=5?'class="av-luit"':''}/><circle cx="52.5" cy="48.5" r="1.6" fill="#fff"/><circle cx="70.5" cy="48.5" r="1.6" fill="#fff"/></g>`;
+  s+=`<path d="M56,61 Q60,${st>=3?63:64} 64,61" stroke="#8a4a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  if(st>=5)s+=`<ellipse class="av-halo" cx="60" cy="16" rx="18" ry="4" fill="none" stroke="#ffcc4d" stroke-width="2.5"/>`;
+  s+=`</g>`;
+  if(st>=4)s+=`<g class="av-etincelles" fill="${st>=5?'#9ff3ff':'#ffcc4d'}"><circle cx="20" cy="120" r="1.6"/><circle cx="100" cy="116" r="1.4"/><circle cx="34" cy="96" r="1.1"/><circle cx="90" cy="92" r="1.3"/><circle cx="60" cy="126" r="1.2"/></g>`;
+  return s+`</svg>`;
+}
 const RANGS=['E','E','D','D','C','C','B','B','A','A','S'];
 function renderSommet(){
   const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=Math.min(1,n/obj),j=journee(),st=stats();
   $('#sous').textContent=DEVISES[[...j.cle].reduce((a,c)=>a+c.charCodeAt(0),0)%DEVISES.length];
   $('#rang .lettre').textContent=RANGS[Math.min(st.niv,RANGS.length-1)];
   $('#rang small').textContent=`Niveau ${st.niv+1} · ${fr(st.xp)} EXP`;
-  $('#rang b').textContent=TITRES[Math.min(st.niv,TITRES.length-1)];
+  $('#rang b').textContent=(S.profil.nomAv||'Joueur')+' · '+FORMES[stadeDe(st.niv)][0];
+  const sd=stadeDe(st.niv);if($('#avhaut').dataset.s!==String(sd)){$('#avhaut').innerHTML=avatarSVG(sd,'h');$('#avhaut').dataset.s=sd}
+  if(S.stadeVu!=null&&sd>S.stadeVu){toast('ÉVOLUTION !',`${S.profil.nomAv||'Joueur'} devient ${FORMES[sd][0]} · Rang ${RANGS[Math.min(st.niv,RANGS.length-1)]}`);document.querySelectorAll('.av').forEach(a=>a.classList.add('evolue'))}
+  if(S.stadeVu!==sd){S.stadeVu=sd;save()}
   $('#ascension').textContent=pc>=1?'Quête du jour accomplie !':`Énergie du jour : ${Math.floor(pc*100)} %`;
   $('#energie i').style.width=pc*100+'%';
 }
@@ -633,7 +715,7 @@ function renderEntete(){
   $('#cible').innerHTML=[['Objectif',fr(b.kcal)+' kcal'],['Protéines',fr(b.prot)+' g'],['Glucides',fr(b.glu)+' g'],['Lipides',fr(b.lip)+' g']].map(([a,v])=>`<span>${a}<b>${v}</b></span>`).join('');
 }
 function renderProfil(){
-  const p=S.profil;for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','sport','vise','date'])$('#'+k).value=k==='vise'&&!p[k]?'':p[k]??'';
+  const p=S.profil;for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','sport','vise','date','nomAv'])$('#'+k).value=k==='vise'&&!p[k]?'':p[k]??'';
   $('#regimes').innerHTML=REG.map(([k,n])=>`<label class="chk"><input type="checkbox" data-reg="${k}" ${S.ex[k]?'checked':''}>${n}</label>`).join('');
   renderBesoins();
 }
@@ -743,8 +825,8 @@ document.addEventListener('change',e=>{
   else if(t.dataset.coche){S.coches[t.dataset.coche]=t.checked;save();t.closest('.chk').classList.toggle('done',t.checked)}
   else if(t.dataset.prod){const k=t.dataset.prod;S.indispo=S.indispo.filter(x=>x!==k);if(!t.checked)S.indispo.push(k);save();renderProduits()}
 });
-for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','sport','vise','date'])$('#'+k).addEventListener('input',e=>{
-  const v=e.target.value;if(k==='date')S.profil.date=v;else if(['sexe','obj','lever','coucher'].includes(k)){if(!v)return;S.profil[k]=v}else{const n=parseFloat(v);if(!(n>=0))return;S.profil[k]=n}
+for(const k of['sexe','age','taille','poids','obj','lever','coucher','pas','sport','vise','date','nomAv'])$('#'+k).addEventListener('input',e=>{
+  const v=e.target.value;if(k==='date'||k==='nomAv')S.profil[k]=v.trim()?v:'';else if(['sexe','obj','lever','coucher'].includes(k)){if(!v)return;S.profil[k]=v}else{const n=parseFloat(v);if(!(n>=0))return;S.profil[k]=n}
   save();renderBesoins();renderPas();renderPlan();renderCourses();renderDefis();
 });
 $('#pdate').value=today();
