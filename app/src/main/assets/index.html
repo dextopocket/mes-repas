@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#061a4a">
+<meta name="theme-color" content="#1a1240">
 <title>Mes repas</title>
 <meta name="claude:search" content="Application de planification de repas qui calcule les besoins caloriques à partir du sexe, de l'âge, de la taille, du poids, des horaires et des pas comptés par le podomètre. Elle propose une semaine de repas simples et équilibrés, portions ajustées à l'objectif, avec liste de courses, choix des produits disponibles et suivi du poids. Fonctionne hors connexion.">
 <style>
@@ -49,36 +49,29 @@ input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px sol
 .warn{border-left:4px solid var(--tom);padding:8px 12px;background:var(--bg);border-radius:8px;margin-top:10px;font-size:14px}
 </style>
 <header>
-  <svg id="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061a4a"/><stop offset=".38" stop-color="#1d4fa8"/><stop offset=".62" stop-color="#5c95e6"/><stop offset=".74" stop-color="#b9d4f7"/><stop offset=".8" stop-color="#ffcdb8"/><stop offset=".805" stop-color="#ffe9dc"/><stop offset=".83" stop-color="#9ec0ef"/><stop offset="1" stop-color="#1d4fa8"/></linearGradient>
-      <linearGradient id="tri" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#cfe6ff" stop-opacity=".35"/></linearGradient>
-      <filter id="flou" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-      <filter id="flou2"><feGaussianBlur stdDeviation="1.2"/></filter>
-    </defs>
-    <rect width="400" height="220" fill="url(#ciel)"/>
-    <g class="nuages" fill="#fff" filter="url(#flou)">
-      <g class="n1" opacity=".55"><ellipse cx="60" cy="120" rx="70" ry="12"/><ellipse cx="90" cy="110" rx="40" ry="14"/></g>
-      <g class="n2" opacity=".7"><ellipse cx="250" cy="96" rx="80" ry="22"/><ellipse cx="300" cy="80" rx="46" ry="24"/><ellipse cx="350" cy="104" rx="60" ry="14"/></g>
-      <g class="n3" opacity=".4"><ellipse cx="170" cy="60" rx="50" ry="9"/><ellipse cx="380" cy="40" rx="40" ry="8"/></g>
-    </g>
-    <circle class="halo-anneau" cx="318" cy="88" r="78" fill="none" stroke="#e6f3ff" stroke-width="1.1" stroke-dasharray="120 10 4 10" opacity=".6"/>
-    <circle cx="318" cy="88" r="92" fill="none" stroke="#e6f3ff" stroke-width=".5" opacity=".35"/>
-    <path class="triangle" d="M318,14 L378,124 L258,124Z" fill="url(#tri)" opacity=".75" filter="url(#flou2)"/>
-    <rect x="0" y="174" width="400" height="46" fill="#3c6fc4" opacity=".35"/>
-    <path d="M258,178 L318,214 L378,178Z" fill="#fff" opacity=".22"/>
-    <rect class="eclat-horizon" x="0" y="175.4" width="400" height="1.6" fill="#fff" opacity=".9"/>
-    <g stroke="#fff" opacity=".35"><path d="M20,190 L90,190"/><path d="M140,200 L230,200"/><path d="M280,194 L380,194"/><path d="M60,210 L120,210"/></g>
-    <g class="eclats" fill="#eaf6ff"><path d="M40,60 l5,-8 l3,10z"/><path d="M220,40 l4,-7 l3,8z"/><path d="M380,150 l5,-8 l3,10z"/><path d="M150,140 l3,-6 l2,7z"/><path d="M260,150 l4,-7 l3,8z"/><path d="M100,30 l3,-6 l2,7z"/></g>
-  </svg>
-  <div id="avhaut"></div>
-  <div class="titre">
-    <h1>Mes repas</h1>
+  <div class="hd-top">
+    <div class="logo">MES<b>REPAS</b></div>
     <p id="sous"></p>
-    <div id="rang"><span class="lettre">E</span><span><small>Niveau 1</small><b>Novice</b><em id="titreH"></em></span></div>
-    <p id="ascension"></p>
-    <div id="energie"><i></i></div>
   </div>
+  <div class="hd-stats">
+    <div><svg viewBox="0 0 24 24"><path d="M7 21c-1.7 0-3-1.3-3-3 0-2 2-3 2-6 0-2 1-4 3-4s2.6 2.2 2 4c-.8 2.4-1 4 0 6 .9 1.6-.3 3-2 3zM15 13c-1.5 0-2.5-1.1-2.5-2.6 0-1.7 1.6-2.4 1.6-5 0-1.7.9-3.4 2.6-3.4s2.2 1.9 1.7 3.4c-.7 2-.9 3.4 0 5.1.8 1.4-.2 2.5-1.6 2.5z"/></svg><span><b id="hpas">0</b><small>pas aujourd'hui</small></span></div>
+    <div><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span><b id="hmult">×1</b><small>bonus d'EXP</small></span></div>
+  </div>
+  <div class="hd-avatar">
+    <svg class="anneau-xp" viewBox="0 0 200 200"><defs><linearGradient id="gxp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff7a2a"/></linearGradient></defs><circle cx="100" cy="100" r="92" class="fond"/><circle id="ringxp" cx="100" cy="100" r="92" class="val" stroke-dasharray="578" stroke-dashoffset="578"/></svg>
+    <div id="avhaut"></div>
+    <span class="hd-badge"><b id="hdrang">E</b><small>RANG</small></span>
+  </div>
+  <div class="ruban-wrap">
+    <svg class="laurier g" viewBox="0 0 40 60"><path d="M34,56 C14,48 6,30 12,6" fill="none" stroke="#fff" stroke-width="2"/><g fill="#fff"><ellipse cx="9" cy="14" rx="3" ry="7" transform="rotate(-20 9 14)"/><ellipse cx="8" cy="27" rx="3" ry="7" transform="rotate(-35 8 27)"/><ellipse cx="12" cy="40" rx="3" ry="7" transform="rotate(-55 12 40)"/><ellipse cx="22" cy="50" rx="3" ry="7" transform="rotate(-75 22 50)"/></g></svg>
+    <div class="ruban"><span id="rangnom">RECRUE</span></div>
+    <svg class="laurier d" viewBox="0 0 40 60"><path d="M34,56 C14,48 6,30 12,6" fill="none" stroke="#fff" stroke-width="2"/><g fill="#fff"><ellipse cx="9" cy="14" rx="3" ry="7" transform="rotate(-20 9 14)"/><ellipse cx="8" cy="27" rx="3" ry="7" transform="rotate(-35 8 27)"/><ellipse cx="12" cy="40" rx="3" ry="7" transform="rotate(-55 12 40)"/><ellipse cx="22" cy="50" rx="3" ry="7" transform="rotate(-75 22 50)"/></g></svg>
+  </div>
+  <p class="hd-nom"><b id="hnom">Joueur</b> · <span id="titreH"></span></p>
+  <p class="hd-xp" id="hxp"></p>
+  <div class="stepper" id="stepper"></div>
+  <p id="ascension"></p>
+  <div id="energie"><i></i></div>
   <div id="cible"></div>
 </header>
 <style>
@@ -595,6 +588,88 @@ nav button.on{color:#eaf8ff;text-shadow:0 0 12px rgba(111,227,255,.9)}
 .el-etoile path{animation:scintille 1.6s ease-in-out infinite}
 .av-pan{transform-box:fill-box;transform-origin:50% 0;animation:balance 2.6s ease-in-out infinite alternate}
 .av-trainee{animation:trainee 1.4s ease-in-out infinite}@keyframes trainee{50%{opacity:.2}}
+/* ---------- Design « jour de match » ---------- */
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:700;src:url(fonts/barlow-condensed-latin-700-italic.woff2) format('woff2')}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format('woff2')}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+:root{--bg:#120d2e;--card:rgba(18,12,44,.42);--ink:#fff;--mute:#c6c2dc;--leaf:#5ec8ff;--tom:#5ec8ff;--sun:#ffd25a;--line:rgba(255,255,255,.16);--grad:linear-gradient(180deg,#ffffff,#d9dce6);--or:linear-gradient(180deg,#ffe27a,#f5a623)}
+body{background:radial-gradient(70% 45% at 15% 8%,#2f5bd8 0,transparent 70%),radial-gradient(60% 40% at 90% 30%,#5b2fa8 0,transparent 70%),radial-gradient(80% 50% at 30% 75%,#7a1f6a 0,transparent 70%),radial-gradient(90% 60% at 80% 100%,#d0263a 0,transparent 70%),#1a1240 fixed;background-attachment:fixed}
+.titre,#scene,#rang{display:none!important}
+header{position:relative;background:none;border:0;padding:calc(14px + env(safe-area-inset-top)) 16px 4px;text-align:center;overflow:visible}
+.hd-top .logo{font:800 italic 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;color:#5ec8ff;text-shadow:0 2px 0 #10285c,0 0 18px rgba(94,200,255,.5)}
+.hd-top .logo b{color:#fff;margin-left:6px}
+#sous{margin:2px 0 0;font:700 italic 15px "Barlow Condensed";letter-spacing:1.5px;text-transform:uppercase;color:#e7e4ff;text-shadow:none}
+.hd-stats{display:flex;justify-content:space-between;gap:12px;margin:16px 0 6px;text-align:left}
+.hd-stats>div{display:flex;align-items:center;gap:8px}
+.hd-stats svg{width:28px;height:28px;fill:#fff;opacity:.9}
+.hd-stats b{display:block;font:800 italic 30px/1 "Barlow Condensed";color:#fff}
+.hd-stats small{display:block;font:700 italic 12px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:#5ec8ff}
+.hd-avatar{position:relative;width:200px;height:200px;margin:4px auto 0}
+.anneau-xp{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.anneau-xp circle{fill:none;stroke-width:8}.anneau-xp .fond{stroke:rgba(255,255,255,.14)}
+.anneau-xp .val{stroke:url(#gxp);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.9,.25,1);filter:drop-shadow(0 0 6px rgba(255,180,60,.7))}
+#avhaut{position:absolute!important;left:14px!important;top:14px!important;right:auto!important;width:172px!important;height:172px!important}
+#avhaut .av.portrait{border-radius:50%;border:4px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#avhaut .av.portrait .pt-arme{right:34px;bottom:14px}
+.hd-badge{position:absolute;right:-6px;bottom:6px;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a2b8a,#3a1250);border:3px solid #fff;display:grid;place-content:center;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.hd-badge b{font:800 italic 30px/1 "Barlow Condensed";color:#fff}
+.hd-badge small{font:700 italic 10px "Barlow Condensed";letter-spacing:1.5px;color:#ffd25a}
+.ruban-wrap{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-14px;position:relative;z-index:2}
+.laurier{width:26px;height:40px}.laurier.d{transform:scaleX(-1)}
+.ruban{position:relative;background:linear-gradient(180deg,#fff,#dcdfe8);color:#1b1640;padding:6px 26px;font:800 italic 24px/1 "Barlow Condensed";letter-spacing:1px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.ruban::before,.ruban::after{content:"";position:absolute;top:8px;width:18px;height:100%;background:#b9bccb;z-index:-1}
+.ruban::before{left:-14px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}.ruban::after{right:-14px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.hd-nom{margin:10px 0 0;font:600 15px "Barlow Condensed";letter-spacing:.5px;color:#e7e4ff}.hd-nom b{font:800 italic 18px "Barlow Condensed";color:#fff}
+#titreH{color:#ffd25a;font-style:italic}
+.hd-xp{margin:2px 0 10px;font:700 italic 14px "Barlow Condensed";letter-spacing:1px;color:#5ec8ff}.hd-xp b{color:#fff;font-size:17px}
+.stepper{position:relative;display:flex;justify-content:space-between;margin:6px 8px 12px}
+.stepper::before,.stepper>i{content:"";position:absolute;left:14px;right:14px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:rgba(255,255,255,.18)}
+.stepper>i{right:auto;max-width:calc(100% - 28px);background:linear-gradient(90deg,#ffd25a,#ff7a2a);box-shadow:0 0 10px rgba(255,160,50,.6);transition:width 1.2s}
+.stepper span{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2a1f55;border:2px solid rgba(255,255,255,.35);font:800 italic 15px "Barlow Condensed";color:#c6c2dc}
+.stepper span.fait{background:#ffb02e;border-color:#fff;color:#2a1000}
+.stepper span.ici{background:#fff;border-color:#ffd25a;color:#1b1640;transform:scale(1.2);box-shadow:0 0 14px rgba(255,210,90,.8)}
+#ascension{margin:0;font:700 italic 15px "Barlow Condensed";letter-spacing:.8px;text-transform:uppercase;color:#fff;text-shadow:none}
+#energie{width:auto;height:8px;margin:6px 0 12px;border-radius:4px;background:rgba(255,255,255,.18);border:0}
+#energie i{background:linear-gradient(90deg,#5ec8ff,#c4ecff);box-shadow:0 0 10px rgba(94,200,255,.7)}
+#cible{padding:0 0 10px;background:none;gap:6px}
+#cible span{background:rgba(18,12,44,.45);border:1px solid var(--line);border-radius:6px;text-align:center;color:#c6c2dc;font:700 italic 12px "Barlow Condensed";letter-spacing:.8px;text-transform:uppercase}
+#cible span:first-child{background:rgba(94,200,255,.2);border-color:rgba(94,200,255,.5)}
+#cible b{font:800 italic 20px "Barlow Condensed";color:#fff}
+h2{justify-content:center;font:800 italic 30px/1.1 "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+h2::before,h2::after{display:none}
+h3{font-family:"Barlow Condensed",sans-serif!important;font-style:italic;font-weight:800!important;letter-spacing:.3px}
+.card{border-radius:8px;background:rgba(18,12,44,.42);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 26px rgba(10,4,30,.35);backdrop-filter:blur(14px)}
+.card::before{display:none}
+.slot{display:inline-block;font:800 italic 13px "Barlow Condensed";letter-spacing:1.2px;text-transform:uppercase;color:#1b1640!important;background:linear-gradient(180deg,#fff,#dcdfe8);padding:3px 12px;margin:-4px 0 6px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.quete .slot,.surcharge .slot,.exploits .slot,.passifs .slot,.hebdo .slot{color:#1b1640!important}
+.small{color:#c6c2dc}
+.btn{border-radius:999px;background:linear-gradient(180deg,#fff,#d9dce6);color:#1b1640;font:800 italic 17px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;box-shadow:0 4px 0 #9a9db0,0 8px 18px rgba(0,0,0,.35);filter:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a9db0}
+.btn.alt{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.6);box-shadow:none}
+.reclame{background:var(--or)!important;color:#3a1a00!important;box-shadow:0 4px 0 #b8741a,0 8px 18px rgba(0,0,0,.35)!important}
+.bar i{background:rgba(255,255,255,.16)}.bar i em{background:linear-gradient(90deg,#5ec8ff,#c4ecff);box-shadow:0 0 8px rgba(94,200,255,.6)}
+.days button{border-radius:999px;background:rgba(18,12,44,.45);font:800 italic 16px "Barlow Condensed";letter-spacing:.5px}
+.days button.on{background:linear-gradient(180deg,#fff,#d9dce6);color:#1b1640}
+.anneau{background:rgba(18,12,44,.42)}.anneau b,#pasbox .gros{font:800 italic 46px/1 "Barlow Condensed";text-shadow:none}
+.anneau .val{stroke:url(#degrade)}
+.anneau .serie,.bonus{font:800 italic 15px "Barlow Condensed";letter-spacing:.8px;text-transform:uppercase}
+.vues{border-radius:999px;background:rgba(18,12,44,.45);border:1px solid var(--line)}
+.vues button,.onglets button,.branches b{font:800 italic 16px "Barlow Condensed";letter-spacing:.6px;text-transform:uppercase}
+.vues button.on,.onglets button.on{background:linear-gradient(180deg,#fff,#d9dce6);color:#1b1640}
+.onglets button{border-radius:999px}
+.objet,.noeud,.cf,.bd,.stat div,.exp-ic,.pa-b,.badges div{border-radius:8px}
+.objet b,.noeud b,.bd b{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-size:15px;letter-spacing:.3px}
+input,select,textarea{border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+nav{background:rgba(14,8,36,.88);border-top:1px solid rgba(255,255,255,.12)}
+nav button{font:700 italic 13px "Barlow Condensed";letter-spacing:.6px;text-transform:uppercase}
+nav button.on{color:#fff;text-shadow:0 0 10px rgba(94,200,255,.8)}nav button.on svg{stroke:#5ec8ff}
+nav button.on::after{background:#5ec8ff}
+#toast{border-radius:8px;background:rgba(20,12,50,.94);border:2px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#toast small{display:inline-block;background:linear-gradient(180deg,#fff,#dcdfe8);color:#1b1640;padding:2px 12px;font:800 italic 12px "Barlow Condensed";letter-spacing:1.5px}
+#toast b{font:800 italic 28px "Barlow Condensed";background:var(--or);-webkit-background-clip:text;background-clip:text;color:transparent}
+#fete p{font:800 italic 44px "Barlow Condensed"}
+.q.princ p{font:800 italic 19px "Barlow Condensed";letter-spacing:.3px}
+.sc-t b,.statut b,.cristaux b,.cf b,.pa-b{font-family:"Barlow Condensed";font-style:italic;font-weight:800}
 </style>
 
 <script>
@@ -815,19 +890,19 @@ function renderDefis(){
   $("#defisbox").innerHTML=`
 <div class="card anneau ${pc>=1?'sommet':''}"><svg viewBox="0 0 160 160"><defs><linearGradient id="degrade"><stop offset="0" stop-color="#5a95ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient></defs><circle cx="80" cy="80" r="${R}" class="fond"/><circle cx="80" cy="80" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg>
 <div><b>${fr(s.today)}</b><span class="small">sur ${fr(s.obj)} pas</span><span class="serie"><svg class="flamme" viewBox="0 0 18 22"><path d="M9 0C10 6 16 8 16 14a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 1 4 2 4C7 8 8 4 9 0z" fill="#fff"/></svg>${s.serie} jour${s.serie>1?'s':''} de suite</span></div></div>
-<div class="card quete"><span class="slot">[ QUÊTES DU JOUR ]</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
+<div class="card quete"><span class="slot">QUÊTES DU JOUR</span>${(()=>{const bp=bonusPassif(s),b=boostActif(),mt=multTotal(s);return`<div class="multis"><span class="bonus ${mt>1?'':'off'}">EXP des quêtes ${fmtM(mt)}</span><span class="m">Série ${fmtM(multSerie(s.serie))}</span><span class="m">Passifs +${Math.round(bp*100)} %</span><span class="m ${b?'actif':''}">${b?`Élixir ${fmtM(b.m)} · ${Math.ceil((b.fin-Date.now())/36e5)} h`:'Pas d’élixir actif'}</span></div>`})()}
 <p class="small" style="margin:6px 0 0">Chaque quête : +100 EXP et +20 ◆. Combo : +25 puis +50 EXP. Les 3 : journée parfaite, +150 EXP et un coffre.</p>
 ${Q.map(q=>`<div class="q ${q.pris?'prise':''} ${q.principale?'princ':''}"><p>${q.txt}</p><div class="bar"><span>${q.pris?'Réclamée':q.fait?'Accomplie':q.rate?'Échouée':'En cours'}</span><i><em style="width:${Math.min(100,q.v/q.but*100)}%;${q.rate?'background:var(--mute)':''}"></em></i><span>${fr(Math.min(q.v,q.but))} / ${fr(q.but)}</span></div>${q.fait&&!q.pris?`<button class="btn reclame" data-act="reclamer" data-c="${q.c}">Réclamer la récompense</button>`:''}${rg('b_esquive')&&!q.principale&&!q.pris&&!q.fait&&!(S.relance||{})[j.cle]?`<button class="btn alt esq" data-act="esquive" data-id="${q.id}">Esquive : relancer cette quête</button>`:''}</div>`).join('')}</div>
-<div class="card surcharge"><span class="slot">[ SURCHARGE ] · dépasse ton objectif pour gagner plus</span>
+<div class="card surcharge"><span class="slot">SURCHARGE · dépasse ton objectif pour gagner plus</span>
 ${surcharges().map(x=>`<div class="sc ${x.ok?'ok':''} ${x.pris?'prise':''}"><div class="sc-t"><b>${x.nom}</b><span>${Math.round(x.p*100)} % · ${fr(x.but)} pas</span></div><div class="bar"><i><em style="width:${Math.min(100,x.v/x.but*100)}%"></em></i><span>+${x.xp} EXP${x.el?' · '+ELIXIRS[x.el][0]:''}${x.cf?' · coffre '+RARETES[x.cf][0].toLowerCase():''}</span></div>${x.ok&&!x.pris?`<button class="btn reclame" data-act="surch" data-c="${x.c}">Libérer la ${x.nom}</button>`:''}</div>`).join('')}
 ${(S.inv.elixirs.mineur||S.inv.elixirs.majeur)?`<div class="elix">${Object.keys(ELIXIRS).filter(t=>S.inv.elixirs[t]>0).map(t=>`<button class="btn alt" data-act="boire" data-t="${t}">Boire ${ELIXIRS[t][0].toLowerCase()} (${fmtM(ELIXIRS[t][1])}, 24 h) · ${S.inv.elixirs[t]}</button>`).join('')}</div>`:''}</div>
-<div class="card passifs"><span class="slot">[ COMPÉTENCES PASSIVES ] · bonus permanents sur l'EXP des quêtes, de la Surcharge et des journées parfaites</span>
+<div class="card passifs"><span class="slot">COMPÉTENCES PASSIVES · bonus permanents sur l'EXP des quêtes, de la Surcharge et des journées parfaites</span>
 ${PASSIFS.map(([id,n,t,d,b])=>{const ok=!!(S.passifs||{})[id];return`<div class="pa ${ok?'ok':''}"><span class="pa-b">+${Math.round(b*100)} %</span><div><b>${n}</b><span class="small">${ok?'Débloquée':d}</span></div></div>`}).join('')}</div>
-<div class="card quete hebdo"><span class="slot">[ QUÊTE DE LA SEMAINE ] · coffre épique + 100 ◆</span><h3 style="font-size:19px;margin:4px 0 8px">Atteins ton objectif 5 jours cette semaine</h3>
+<div class="card quete hebdo"><span class="slot">QUÊTE DE LA SEMAINE · coffre épique + 100 ◆</span><h3 style="font-size:19px;margin:4px 0 8px">Atteins ton objectif 5 jours cette semaine</h3>
 <div class="bar"><span>${W.pris?'Réclamée':W.ok>=W.but?'Accomplie':'En cours'}</span><i><em style="width:${Math.min(100,W.ok/W.but*100)}%"></em></i><span>${W.ok} / ${W.but} jours</span></div>${W.ok>=W.but&&!W.pris?`<button class="btn reclame" data-act="reclamer" data-c="${W.c}">Réclamer le coffre épique</button>`:''}</div>
-<div class="card exploits"><span class="slot">[ EXPLOITS ] · récompenses exceptionnelles</span><p class="small" style="margin:4px 0 8px">Journées parfaites d'affilée : <b style="color:#fff">${joursParfaits()}</b> · Quêtes accomplies : <b style="color:#fff">${nbQuetes()}</b></p>
+<div class="card exploits"><span class="slot">EXPLOITS · récompenses exceptionnelles</span><p class="small" style="margin:4px 0 8px">Journées parfaites d'affilée : <b style="color:#fff">${joursParfaits()}</b> · Quêtes accomplies : <b style="color:#fff">${nbQuetes()}</b></p>
 ${(()=>{const X=exploits(),aff=[...X.filter(x=>x.ok&&!x.pris),...['parfait','quetes'].map(k=>X.find(x=>!x.ok&&EXPLOITS.find(e=>e[0]===x.id)[2]===k)).filter(Boolean)];return aff.map(x=>{const r=x.r,it=r.item&&ITEMS[r.item];return`<div class="exp ${x.ok?'pret':''}"><div class="exp-ic" style="--rare:${it?RARETES.mythique[1]:RARETES[r.coffre||'rare'][1]}">${it?iconeItem(r.item):`<svg viewBox="0 0 120 100"><path d="M14,40 L106,40 L100,18 Q60,6 20,18Z" fill="#3a2a1a" stroke="currentColor" stroke-width="5"/><rect x="14" y="40" width="92" height="52" fill="#2a1d12" stroke="currentColor" stroke-width="5"/></svg>`}</div><div><b>${x.txt}</b><span class="small">${[it&&('<em class="myth">'+esc(it.n)+'</em>'),r.coffre&&('coffre '+RARETES[r.coffre][0].toLowerCase()),r.cristaux&&('+'+r.cristaux+' ◆'),'+'+r.xp+' EXP'].filter(Boolean).join(' · ')}</span><div class="bar"><i><em style="width:${x.v/x.seuil*100}%"></em></i><span>${x.v} / ${x.seuil}</span></div>${x.ok?`<button class="btn reclame" data-act="exploit" data-id="${x.id}">Réclamer l'exploit</button>`:''}</div></div>`}).join('')})()}</div>
-<div class="card"><span class="slot">[ STATUT ]</span>
+<div class="card"><span class="slot">STATUT</span>
 <div class="perso">${avatarSVG(stadeDe(s.niv),'s','grand')}<div><h3 style="font-size:24px;margin:2px 0 2px">${esc(S.profil.nomAv||'Joueur')}</h3><p style="margin:0;color:var(--sun);font-family:'Chakra Petch';font-weight:700">${FORMES[stadeDe(s.niv)][0]} · Rang ${rangDe(s.niv)}</p><p class="small" style="margin:4px 0 0">Titre : « ${(TITRES_SP.find(t=>t[0]===S.inv.eq.titre)||TITRES_SP[0])[1]} »</p>${stadeDe(s.niv)<5?`<p class="small" style="margin:6px 0 0">Prochaine évolution : <b style="color:var(--leaf)">${FORMES[stadeDe(s.niv)+1][0]}</b> au niveau ${RANG_NIV[stadeDe(s.niv)+1]}</p>`:'<p class="small" style="margin:6px 0 0">Forme ultime atteinte.</p>'}</div></div>
 <div class="evol">${FORMES.map((f,i)=>`<div class="${i<=stadeDe(s.niv)?'ok':''} ${i===stadeDe(s.niv)?'ici':''}">${avatarSVG(i,'e'+i,'mini')}<span>${i<=stadeDe(s.niv)?f[0]:'Niv. '+RANG_NIV[i]}</span></div>`).join('')}</div>
 <div class="statut"><div><span>Niveau</span><b>${s.niv+1}</b></div><div><span>Série</span><b>${s.serie} j</b></div><div><span>Endurance</span><b>${fr(s.moy)}</b></div><div><span>Record</span><b>${fr(s.maxJour)}</b></div><div><span>Quêtes</span><b>${s.nbDefis}</b></div><div><span>Distance</span><b>${fr(s.km,1)} km</b></div></div>
@@ -837,7 +912,7 @@ ${(()=>{const X=exploits(),aff=[...X.filter(x=>x.ok&&!x.pris),...['parfait','que
 <div class="route"><i style="width:${km/etape*100}%"></i></div>
 <p class="small" style="margin-bottom:0">${fr(km,1)} km sur ${fr(etape)} · encore ${fr(etape-km,1)} km, soit environ ${fr(Math.ceil((etape-km)*100000/(S.profil.taille*.415)/1000)*1000)} pas. ${fr(s.km,1)} km parcourus en tout.</p></div>
 <div class="card"><span class="slot">Mes 7 derniers jours</span>${sept.map(([n,v,o])=>`<div class="bar"><span>${n}</span><i><em style="width:${v/mx*100}%;${v>=o?'':'background:var(--mute)'}"></em></i><span>${fr(v)}</span></div>`).join('')}</div>
-<div class="card"><span class="slot">[ COLLECTION ] · ${Object.keys(S.collec||{}).length} / ${COLLEC.length} badges</span><div class="collec apercu-c">${COLLEC.filter(b=>(S.collec||{})[b[0]]).slice(-8).map(([id,,gl,nom,r])=>`<div class="bd ok">${medaille(id,gl,r,true)}</div>`).join('')||'<p class="small">Aucun badge pour l’instant : ton premier arrive vite.</p>'}</div><button class="btn alt" style="width:100%;margin-top:8px" data-act="voircollec">Voir toute la collection</button></div>`;
+<div class="card"><span class="slot">COLLECTION · ${Object.keys(S.collec||{}).length} / ${COLLEC.length} badges</span><div class="collec apercu-c">${COLLEC.filter(b=>(S.collec||{})[b[0]]).slice(-8).map(([id,,gl,nom,r])=>`<div class="bd ok">${medaille(id,gl,r,true)}</div>`).join('')||'<p class="small">Aucun badge pour l’instant : ton premier arrive vite.</p>'}</div><button class="btn alt" style="width:100%;margin-top:8px" data-act="voircollec">Voir toute la collection</button></div>`;
 }
 const DEVISES=['Chaque pas te fait monter de niveau.','Ta seule limite, c’est hier.','Le héros s’entraîne quand personne ne regarde.','Plus fort que ta flemme.','Un repas, une quête, un pas de plus.','Bats celui que tu étais hier.','L’éveil se mérite.'];
 /* ---------- Progression : courbe d'EXP, bonus de série, exploits ---------- */
@@ -979,7 +1054,7 @@ const ICONES_B={
 };
 function renderTalents(){
   const s=stats(),dispo=ptsDispo(s),b=S.brancheT||'corps',[nb,coul]=BRANCHES[b],pb=ptsBranche(b);
-  let h=`<div class="card talhead"><div><span class="slot">[ ARBRE DE TALENTS ]</span><h3 style="font-size:22px;margin:4px 0">${dispo} point${dispo>1?'s':''} à placer</h3><p class="small" style="margin:0">1 point par niveau. ${ptsDepenses()} placé${ptsDepenses()>1?'s':''} sur 40 possibles. Choisis bien : tu ne pourras pas tout prendre avant longtemps.</p></div>
+  let h=`<div class="card talhead"><div><span class="slot">ARBRE DE TALENTS</span><h3 style="font-size:22px;margin:4px 0">${dispo} point${dispo>1?'s':''} à placer</h3><p class="small" style="margin:0">1 point par niveau. ${ptsDepenses()} placé${ptsDepenses()>1?'s':''} sur 40 possibles. Choisis bien : tu ne pourras pas tout prendre avant longtemps.</p></div>
 <button class="btn alt" data-act="reset">${prixReset()?`Réinitialiser (${prixReset()} ◆)`:'Réinitialiser (offert)'}</button></div>
 <div class="branches">${Object.entries(BRANCHES).map(([k,[n,c]])=>`<button class="${b===k?'on':''}" style="--b:${c}" data-act="branche" data-k="${k}"><b>${n.split(' et ')[0]}</b><span>${n.includes(' et ')?'et '+n.split(' et ')[1]:''}</span><em>${ptsBranche(k)} pts</em></button>`).join('')}</div>
 <div class="arbre" style="--b:${coul}">`;
@@ -1092,7 +1167,7 @@ function medaille(id,gl,r,ok,secret){
 }
 function renderCollection(){
   const C=S.collec||{},nb=Object.keys(C).length,neufs=S.badgeNeuf||[];
-  let h=`<div class="card"><span class="slot">[ COLLECTION DE BADGES ]</span><h3 style="font-size:22px;margin:4px 0">${nb} / ${COLLEC.length} badges</h3><div class="bar"><i><em style="width:${nb/COLLEC.length*100}%"></em></i><span>${Math.round(nb/COLLEC.length*100)} %</span></div><p class="small" style="margin:6px 0 0">Chaque badge rapporte des cristaux : commun 10, rare 25, épique 50, légendaire 100, mythique 200. Certains sont secrets.</p></div>`;
+  let h=`<div class="card"><span class="slot">COLLECTION DE BADGES</span><h3 style="font-size:22px;margin:4px 0">${nb} / ${COLLEC.length} badges</h3><div class="bar"><i><em style="width:${nb/COLLEC.length*100}%"></em></i><span>${Math.round(nb/COLLEC.length*100)} %</span></div><p class="small" style="margin:6px 0 0">Chaque badge rapporte des cristaux : commun 10, rare 25, épique 50, légendaire 100, mythique 200. Certains sont secrets.</p></div>`;
   for(const[k,n]of SERIES){const L=COLLEC.filter(b=>b[1]===k),ok=L.filter(b=>C[b[0]]).length;
     h+=`<div class="card"><span class="slot">${n} · ${ok}/${L.length}</span><div class="collec">${L.map(([id,,gl,nom,r])=>{const o=!!C[id],sec=k==='secret';return`<div class="bd ${o?'ok':''} ${neufs.includes(nom)&&o?'neuf':''}">${medaille(id,gl,r,o,sec)}<b>${o||!sec?esc(nom):'???'}</b><span>${o&&sec?DESC_SECRET[id]:DESC[id]}</span></div>`}).join('')}</div></div>`}
   setTimeout(()=>{S.badgeNeuf=[];save()},2500);
@@ -1318,9 +1393,9 @@ function renderHeros(){
     grille=base+Object.keys(ITEMS).filter(k=>ITEMS[k].k===cat).map(k=>{const it=ITEMS[k],R=RARETES[it.r],a=S.inv.own.includes(k),prix=Math.round(R[2]*(1-.1*rg('c_marchand')));
       return`<button class="objet ${a?'':'verrou'} ${eq[cat]===k?'porte':''}" style="--rare:${R[1]}" data-act="${a?'equip':it.r==='mythique'||it.r==='elementaire'?'':'achat'}" data-k="${k}"><div class="icone">${iconeItem(k)}</div><b>${esc(it.n)}</b><span class="rr">${R[0]}</span><span>${a?(eq[cat]===k?'Équipé':'Équiper'):it.r==='mythique'?'Exploit':it.r==='elementaire'?'Niveau '+it.lv:`${prix} ◆`}</span></button>`}).join('');
   }
-  el.innerHTML=sw+`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">[ PERSONNAGE ]</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 10px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p>
+  el.innerHTML=sw+`<div class="card vitrine"><div class="apercu">${avatarSVG(st,'v','grand')}</div><div><span class="slot">PERSONNAGE</span><h3 style="font-size:24px;margin:2px 0">${esc(S.profil.nomAv||'Joueur')}</h3><p class="titreporte">« ${tit?tit[1]:'Premier pas'} »</p><p class="small" style="margin:2px 0 10px">${FORMES[st][0]} · Rang ${rangDe(s.niv)} · Niveau ${s.niv+1}</p>
 <div class="cristaux"><svg viewBox="0 0 40 40"><path d="M20,4 L32,16 L20,36 L8,16Z" fill="#3ad7ff"/><path d="M20,4 L26,16 L20,36Z" fill="#9ff3ff"/></svg><b>${fr(S.inv.cristaux)}</b> cristaux</div>${(S.inv.elixirs.mineur||S.inv.elixirs.majeur)?`<div class="cristaux" style="margin-top:6px">Élixirs : ${S.inv.elixirs.mineur} mineur · ${S.inv.elixirs.majeur} majeur</div>`:''}</div></div>
-<div class="card"><span class="slot">[ COFFRES ]</span><div class="coffres">${Object.keys(RARETES).filter(t=>t!=='mythique').map(t=>`<button class="cf" style="--rare:${RARETES[t][1]}" data-act="coffre" data-t="${t}" ${C[t]>0?'':'disabled'}><svg viewBox="0 0 120 100"><path d="M14,40 L106,40 L100,18 Q60,6 20,18Z" fill="#3a2a1a" stroke="currentColor" stroke-width="4"/><rect x="14" y="40" width="92" height="52" fill="#2a1d12" stroke="currentColor" stroke-width="4"/><rect x="52" y="36" width="16" height="18" fill="currentColor"/></svg><b>${C[t]||0}</b><span>${RARETES[t][0]}</span></button>`).join('')}</div>
+<div class="card"><span class="slot">COFFRES</span><div class="coffres">${Object.keys(RARETES).filter(t=>t!=='mythique').map(t=>`<button class="cf" style="--rare:${RARETES[t][1]}" data-act="coffre" data-t="${t}" ${C[t]>0?'':'disabled'}><svg viewBox="0 0 120 100"><path d="M14,40 L106,40 L100,18 Q60,6 20,18Z" fill="#3a2a1a" stroke="currentColor" stroke-width="4"/><rect x="14" y="40" width="92" height="52" fill="#2a1d12" stroke="currentColor" stroke-width="4"/><rect x="52" y="36" width="16" height="18" fill="currentColor"/></svg><b>${C[t]||0}</b><span>${RARETES[t][0]}</span></button>`).join('')}</div>
 <p class="small" style="margin:8px 0 0">Journée parfaite → coffre commun. Quête de la semaine → coffre épique. Tous les 5 niveaux → coffre rare, tous les 10 → épique, nouveau rang → légendaire. Les objets mythiques ne s'obtiennent que par les exploits. Un doublon se transforme en cristaux.</p></div>
 <div class="onglets">${CATS.map(([k,n])=>`<button class="${cat===k?'on':''}" data-act="cat" data-k="${k}">${n}</button>`).join('')}</div>
 <div class="grille">${grille}</div>
@@ -1328,22 +1403,25 @@ function renderHeros(){
 }
 const RANGS=['E','E','D','D','C','C','B','B','A','A','S'];
 function renderSommet(){
-  const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=n/obj,j=journee(),st=stats();
+  const n=pasDuJour().n??0,obj=S.profil.pas||1,pc=n/obj,j=journee(),st=stats(),sd=stadeDe(st.niv);
   $('#sous').textContent=DEVISES[[...j.cle].reduce((a,c)=>a+c.charCodeAt(0),0)%DEVISES.length];
-  $('#rang .lettre').textContent=rangDe(st.niv);
-  $('#rang small').textContent=`Niveau ${st.niv+1} · ${fr(st.xp-st.bas)} / ${fr(st.haut-st.bas)} EXP`;
-  $('#rang').style.setProperty('--xp',((st.xp-st.bas)/(st.haut-st.bas)*100)+'%');
-  const pdn=ptsDispo(st),nb=document.querySelector('nav [data-tab=heros]');if(nb)nb.dataset.pts=pdn||'';
-  $('#rang b').textContent=(S.profil.nomAv||'Joueur')+' · '+FORMES[stadeDe(st.niv)][0];
+  $('#hpas').textContent=fr(n);$('#hmult').textContent=fmtM(multTotal(st));
+  $('#hdrang').textContent=rangDe(st.niv);$('#rangnom').textContent=FORMES[sd][0].toUpperCase();
+  $('#hnom').textContent=S.profil.nomAv||'Joueur';
   $('#titreH').textContent='« '+(TITRES_SP.find(t=>t[0]===S.inv.eq.titre)||TITRES_SP[0])[1]+' »';
-  const sd=stadeDe(st.niv),sig=sd+JSON.stringify(S.inv.eq);if($('#avhaut').dataset.s!==sig){$('#avhaut').innerHTML=avatarSVG(sd,'h');$('#avhaut').dataset.s=sig}
+  const fx=(st.xp-st.bas)/(st.haut-st.bas);
+  $('#hxp').innerHTML=`NIVEAU <b>${st.niv+1}</b> · ${fr(st.xp-st.bas)} / ${fr(st.haut-st.bas)} EXP`;
+  $('#ringxp').style.strokeDashoffset=578*(1-fx);
+  $('#stepper').innerHTML=`<i style="width:${Math.min(100,(sd+Math.min(1,(st.niv+1-RANG_NIV[sd])/((RANG_NIV[sd+1]||RANG_NIV[sd]+1)-RANG_NIV[sd])))/5*100)}%"></i>`+LETTRES.map((l,i)=>`<span class="${i<sd?'fait':i===sd?'ici':''}">${i<sd?'✓':l}</span>`).join('');
+  const pdn=ptsDispo(st),nb=document.querySelector('nav [data-tab=heros]');if(nb)nb.dataset.pts=pdn||'';
+  const sig=sd+JSON.stringify(S.inv.eq)+elemDefaut(st.niv);if($('#avhaut').dataset.s!==sig){$('#avhaut').innerHTML=avatarSVG(sd,'h');$('#avhaut').dataset.s=sig}
   if(S.stadeVu!=null&&sd>S.stadeVu){toast('ÉVOLUTION !',`${S.profil.nomAv||'Joueur'} devient ${FORMES[sd][0]} · Rang ${rangDe(st.niv)}`);document.querySelectorAll('.av').forEach(a=>a.classList.add('evolue'))}
   if(S.stadeVu!==sd){S.stadeVu=sd;save()}
   const bo=boostActif();
-  $('#ascension').textContent=(pc>=2?'Limite brisée !':pc>=1.5?'Surcharge II !':pc>=1.25?'Surcharge I !':pc>=1?'Objectif atteint, continue pour la Surcharge !':`Énergie du jour : ${Math.floor(pc*100)} %`)+(bo?` · EXP ${fmtM(bo.m)}`:'');
+  $('#ascension').textContent=(pc>=2?'Limite brisée !':pc>=1.5?'Surcharge II !':pc>=1.25?'Surcharge I !':pc>=1?'Objectif atteint, continue pour la Surcharge !':`Énergie du jour : ${Math.floor(pc*100)} %`)+(bo?` · élixir ${fmtM(bo.m)}`:'');
   $('#energie i').style.width=Math.min(100,pc*100)+'%';$('#energie').classList.toggle('surch',pc>=1.25);
 }
-let tt;function toast(t,m){const el=$('#toast');el.innerHTML=`<small>[ SYSTÈME ]</small><b>${t}</b>${m}`;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
+let tt;function toast(t,m){const el=$('#toast');el.innerHTML=`<small>SYSTÈME</small><b>${t}</b>${m}`;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
 window.onPas=()=>{syncHist();renderSommet();renderPas();renderPlan();renderDefis()};
 
 const facteur=(r,cible)=>Math.min(2,Math.max(.5,cible/mac(r.ing).k));
