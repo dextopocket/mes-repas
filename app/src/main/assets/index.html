@@ -661,7 +661,7 @@ label.objet{cursor:pointer;margin:0;color:var(--ink)}
 @keyframes flash2{0%{opacity:0}15%{opacity:1}to{opacity:0}}
 .evolution .cl-ruban,.evolution h3,.evolution .cl-sous{animation:monteTxt .5s 2.1s both}
 
-.hd-milieu{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);align-items:center;gap:6px;margin-top:4px}
+.hd-milieu{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);align-items:start;gap:6px;margin-top:12px}
 .hd-milieu .hd-avatar{margin:0}
 .slots{display:flex;flex-direction:column;gap:10px;align-items:center}
 .slot-eq{position:relative;width:52px;height:52px;padding:7px;border-radius:14px;background:rgba(14,8,40,.55);border:2px solid var(--rare);box-shadow:0 0 12px color-mix(in srgb,var(--rare) 45%,transparent);display:grid;place-items:center;transition:transform .15s}
@@ -849,10 +849,11 @@ header{position:relative;background:none;border:0;padding:calc(14px + env(safe-a
 #avhaut{position:absolute!important;left:14px!important;top:14px!important;right:auto!important;width:172px!important;height:172px!important}
 #avhaut .av.portrait{border-radius:50%;border:4px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #avhaut .av.portrait .pt-arme{right:34px;bottom:14px}
-.hd-badge{position:absolute;right:-6px;bottom:6px;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a2b8a,#3a1250);border:3px solid #fff;display:grid;place-content:center;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.hd-badge{position:absolute;right:-6px;bottom:14px;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a2b8a,#3a1250);border:3px solid #fff;display:grid;place-content:center;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .hd-badge b{font:800 italic 30px/1 "Barlow Condensed";color:#fff}
 .hd-badge small{font:700 italic 10px "Barlow Condensed";letter-spacing:1.5px;color:#ffd25a}
-.ruban-wrap{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-14px;position:relative;z-index:2}
+.ruban-wrap{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-6px;position:relative;z-index:2}
+@media(max-width:370px){.slots{gap:12px}.ruban-wrap{margin-top:6px}}
 .laurier{width:26px;height:40px}.laurier.d{transform:scaleX(-1)}
 .ruban{position:relative;background:linear-gradient(180deg,#fff,#dcdfe8);color:#1b1640;padding:6px 26px;font:800 italic 24px/1 "Barlow Condensed";letter-spacing:1px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
 .ruban::before,.ruban::after{content:"";position:absolute;top:8px;width:18px;height:100%;background:#b9bccb;z-index:-1}
