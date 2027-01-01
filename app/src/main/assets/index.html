@@ -891,6 +891,11 @@ section #cible{padding:0;margin:0 0 12px;background:none}
 .sys-h{display:flex;align-items:center;gap:8px;font:700 15px "Chakra Petch";letter-spacing:1.5px;color:#6fe3ff;border-bottom:1px solid rgba(111,227,255,.35);padding-bottom:8px;margin-bottom:10px}.sys-h svg{width:24px;height:24px}
 .sys-c{color:#e6f4ff;line-height:1.5;margin-bottom:12px}
 .urg{border-color:#ff4d6d}.urg.act{box-shadow:0 0 18px rgba(255,77,109,.4);animation:pulseH 1.6s infinite}
+
+.minuteur{margin:6px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(180,107,255,.08);border:1px solid rgba(180,107,255,.35)}
+.mn-t{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#e6dcff;flex-wrap:wrap;row-gap:2px}.mn-t span{white-space:nowrap}.minuteur b.cd{display:inline;font:700 13px "Chakra Petch";color:#fff;margin:0}.mn-t span:last-child{color:var(--mute);text-align:right}
+.mn-b{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}.mn-b i{display:block;height:100%;background:linear-gradient(90deg,#ff4d8d,#b46bff)}
+.mn-s{display:block;font-size:11px;color:var(--mute);margin-top:4px}
 .card.danger{border-color:rgba(255,77,109,.5)}
 .pt-rocs{mix-blend-mode:normal!important}
 .el-roc>g{animation:roc 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
@@ -1790,12 +1795,24 @@ function vaincre(id){
     save();celebrer('victoire',{ic:'b_'+B.b[0],nom:B.b[1],boss:1,sous:`+${xp} EXP · +300 ◆ · coffre légendaire${nouveauType?' · +1 point de talent':''}`})}
   renderDefis();renderSommet();renderHeros();
 }
+
+/* ---------- Comptes à rebours ---------- */
+function quand(ts){const d=new Date(ts),a=new Date(),dj=Math.round((new Date(d).setHours(0,0,0,0)-new Date(a).setHours(0,0,0,0))/864e5);
+  return(dj===0?'aujourd’hui':dj===1?'demain':['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()])+' à '+d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0')}
+const cd=ts=>`<b class="cd" data-t="${ts}">${dureeTxt(Math.max(0,ts-Date.now()))}</b>`;
+setInterval(()=>document.querySelectorAll('.cd[data-t]').forEach(e=>{e.textContent=dureeTxt(Math.max(0,+e.dataset.t-Date.now()))}),20000);
+function minuteurBoss(B){
+  const now=Date.now();
+  if(B.etat==='actif'||B.etat==='gagne'){const f=Math.min(1,Math.max(0,(now-B.debut)/(B.fin-B.debut)));
+    return`<div class="minuteur"><div class="mn-t"><span>⏳ Part dans ${cd(B.fin)}</span><span>${quand(B.fin)}</span></div><div class="mn-b"><i style="width:${(1-f)*100}%"></i></div><span class="mn-s">Prochain boss ${quand(B.prochain)}</span></div>`}
+  return`<div class="minuteur"><div class="mn-t"><span>Prochain boss dans ${cd(B.prochain)}</span><span>${quand(B.prochain)}</span></div></div>`;
+}
 function renderEvenements(){
   const M=monstresDuJour(),B=bossActuel(),E=enigmesDuJour(),R=(S.eph.enig[journee().cle]||{}),now=Date.now(),a=atk(),nivM=stats().niv+1;
   const barre=(d,pv,c)=>`<div class="pv"><i style="width:${(1-d/pv)*100}%;background:${c}"></i><span>${fr(pv-d)} / ${fr(pv)} PV</span></div>`;
   const monstre=x=>`<div class="ev ev-m ${x.etat}"><div class="ev-ic ${x.etat==='actif'?'tap':''}" ${x.etat==='actif'?`data-act="frapper" data-id="${x.id}"`:''}>${ico('m_'+x.m[0])}</div><div><b>${x.m[1]} <em class="nv">Niv. ${nivM}</em></b>${x.etat==='bientot'?`<span class="small">Apparaît vers ${new Date(x.debut).getHours()}h${String(new Date(x.debut).getMinutes()).padStart(2,'0')} · reste 5 h</span>`:x.etat==='fui'?`<span class="small">S’est enfui. Il sera vengé demain.</span>`:x.etat==='pris'?`<span class="small">Vaincu</span>`:`${barre(x.d,x.pv,'linear-gradient(90deg,#ff4d6d,#ff9f1c)')}<span class="small">${x.etat==='gagne'?'À terre !':'Fuit dans '+dureeTxt(x.fin-now)} · 1 pas = ${fr(a,2)} dégât${a>1?'s':''}</span>`}${x.etat==='gagne'?`<button class="btn reclame" data-act="vaincre" data-id="${x.id}">Achever le monstre</button>`:''}</div></div>`;
-  const boss=B.repos?`<div class="ev ev-b repos"><div class="ev-ic">${ico('ev_boss')}</div><div><b>Le calme avant la tempête</b><span class="small">Prochain boss dans ${dureeTxt(B.prochain-now)}</span></div></div>`
-    :`<div class="ev ev-b ${B.etat}"><div class="ev-ic grand ${B.etat==='actif'&&B.bouclier<0?'tap':''}" ${B.etat==='actif'&&B.bouclier<0?`data-act="frapper" data-id="${B.id}"`:''}>${ico('b_'+B.b[0])}${B.bouclier>=0?`<span class="bouclier">${ico('ev_bouclier','#6fe3ff')}</span>`:''}</div><div><span class="ev-tag">BOSS · 48 H</span><b>${B.b[1]} <em class="nv">Niv. ${nivM}</em></b>${B.etat==='pris'?'<span class="small">Vaincu ! Reviens au prochain cycle.</span>':B.etat==='fui'?'<span class="small">Le boss s’est retiré.</span>':`${barre(B.d,B.pv,'linear-gradient(90deg,#b46bff,#ff4d8d)')}<div class="phases"><span class="${B.st.brk[0]?'ok':''}">Bouclier 1 ${B.st.brk[0]?'brisé':'à 66 %'}</span><span class="${B.st.brk[1]?'ok':''}">Bouclier 2 ${B.st.brk[1]?'brisé':'à 33 %'}</span></div><span class="small">${B.bouclier>=0?'Bouclier levé : tes pas ne passent plus !':'Part dans '+dureeTxt(B.fin-now)}</span>`}
+  const boss=B.repos?`<div class="ev ev-b repos"><div class="ev-ic">${ico('ev_boss')}</div><div><b>Le calme avant la tempête</b><span class="small">Il se prépare dans l’ombre…</span>${minuteurBoss(B)}</div></div>`
+    :`<div class="ev ev-b ${B.etat}"><div class="ev-ic grand ${B.etat==='actif'&&B.bouclier<0?'tap':''}" ${B.etat==='actif'&&B.bouclier<0?`data-act="frapper" data-id="${B.id}"`:''}>${ico('b_'+B.b[0])}${B.bouclier>=0?`<span class="bouclier">${ico('ev_bouclier','#6fe3ff')}</span>`:''}</div><div><span class="ev-tag">BOSS · 48 H</span><b>${B.b[1]} <em class="nv">Niv. ${nivM}</em></b>${B.etat==='pris'?'<span class="small">Vaincu ! Reviens au prochain cycle.</span>':B.etat==='fui'?'<span class="small">Le boss s’est retiré.</span>':`${barre(B.d,B.pv,'linear-gradient(90deg,#b46bff,#ff4d8d)')}<div class="phases"><span class="${B.st.brk[0]?'ok':''}">Bouclier 1 ${B.st.brk[0]?'brisé':'à 66 %'}</span><span class="${B.st.brk[1]?'ok':''}">Bouclier 2 ${B.st.brk[1]?'brisé':'à 33 %'}</span></div>${B.bouclier>=0?'<span class="small">Bouclier levé : tes pas ne passent plus !</span>':''}`}${minuteurBoss(B)}
 ${B.bouclier>=0&&B.etat==='actif'?`<button class="btn reclame" data-act="bouclier">Briser le bouclier (énigme)</button>`:''}${B.etat==='gagne'?`<button class="btn reclame" data-act="vaincre" data-id="${B.id}">Porter le coup final</button>`:''}</div></div>`;
   let ouvert=true;
   const enig=`<div class="ev ev-e"><div class="ev-ic">${ico('ev_enigme')}</div><div><b>Énigmes du jour</b><div class="echelle">${E.map((e,t)=>{const r=R[t],acc=ouvert&&!r;const h=`<button class="palier-e ${r||''} ${acc?'dispo':''}" ${acc?`data-act="enigme" data-t="${t}"`:'disabled'}><em>${PALIERS_E[t]}</em><span>${r==='ok'?'Résolue':r==='ko'?'Ratée':acc?'Jouer':'Verrouillée'}</span></button>`;if(r!=='ok')ouvert=false;return h}).join('')}</div><span class="small">Récompenses : 60, 120, 240 puis 480 EXP (+ coffre rare au palier Légendaire).</span></div></div>`;
