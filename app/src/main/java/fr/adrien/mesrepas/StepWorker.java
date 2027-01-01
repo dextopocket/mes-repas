@@ -18,7 +18,7 @@ public class StepWorker extends Worker {
     @NonNull @Override
     public Result doWork() {
         Context c = getApplicationContext();
-        try { releve(c); } finally { Notif.verifier(c); }
+        try { releve(c); } finally { Notif.verifier(c); try { Widget.maj(c); } catch (Exception ignored) { } }
         return Result.success();
     }
 

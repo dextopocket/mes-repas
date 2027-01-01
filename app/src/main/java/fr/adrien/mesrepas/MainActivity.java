@@ -131,6 +131,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                 else v.vibrate(d);
             } catch (Exception ignored) { }
         }
+        @JavascriptInterface public void widget(String json) { Widget.sauver(MainActivity.this, json); }
         @JavascriptInterface public boolean notifDispo() { return true; }
         @JavascriptInterface public boolean notifAutorise() { return Notif.autorise(MainActivity.this); }
         @JavascriptInterface public void demanderNotif() {
