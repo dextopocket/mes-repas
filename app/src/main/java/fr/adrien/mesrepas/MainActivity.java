@@ -122,6 +122,15 @@ public class MainActivity extends Activity implements SensorEventListener {
                     requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, 1);
             });
         }
+        @JavascriptInterface public void vibrer(String ms) {
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                long d = Math.min(400, Long.parseLong(ms));
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(d, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                else v.vibrate(d);
+            } catch (Exception ignored) { }
+        }
         @JavascriptInterface public boolean notifDispo() { return true; }
         @JavascriptInterface public boolean notifAutorise() { return Notif.autorise(MainActivity.this); }
         @JavascriptInterface public void demanderNotif() {
