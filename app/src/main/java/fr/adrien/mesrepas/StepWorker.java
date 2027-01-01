@@ -18,10 +18,15 @@ public class StepWorker extends Worker {
     @NonNull @Override
     public Result doWork() {
         Context c = getApplicationContext();
-        if (!MainActivity.autorise(c)) return Result.success();
+        try { releve(c); } finally { Notif.verifier(c); }
+        return Result.success();
+    }
+
+    private void releve(Context c) {
+        if (!MainActivity.autorise(c)) return;
         SensorManager sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
         Sensor s = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-        if (s == null) return Result.success();
+        if (s == null) return;
         CountDownLatch latch = new CountDownLatch(1);
         SensorEventListener l = new SensorEventListener() {
             @Override public void onSensorChanged(SensorEvent e) {
@@ -33,6 +38,5 @@ public class StepWorker extends Worker {
         sm.registerListener(l, s, SensorManager.SENSOR_DELAY_NORMAL);
         try { latch.await(8, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
         sm.unregisterListener(l);
-        return Result.success();
     }
 }

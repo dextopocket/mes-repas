@@ -122,6 +122,19 @@ public class MainActivity extends Activity implements SensorEventListener {
                     requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, 1);
             });
         }
+        @JavascriptInterface public boolean notifDispo() { return true; }
+        @JavascriptInterface public boolean notifAutorise() { return Notif.autorise(MainActivity.this); }
+        @JavascriptInterface public void demanderNotif() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+                else startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            });
+        }
+        @JavascriptInterface public void planifier(String json) { Notif.planifier(MainActivity.this, json); }
+        @JavascriptInterface public void objectif(String debut, String obj) {
+            try { Notif.objectif(MainActivity.this, Long.parseLong(debut), Long.parseLong(obj)); } catch (NumberFormatException ignored) { }
+        }
         @JavascriptInterface public String version() { return String.valueOf(MiseAJour.versionActuelle(MainActivity.this)); }
         @JavascriptInterface public void installerMaj() {
             if (majUrl == null) return;
